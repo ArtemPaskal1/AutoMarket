@@ -1,0 +1,2049 @@
+$primary-blue: #2563eb;
+$primary-blue-hover: #1d4ed8;
+$text-primary: #0f172a;
+$text-secondary: #334155;
+$text-muted: #64748b;
+$text-placeholder: #94a3b8;
+$border-color: #e2e8f0;
+$background-light: #f8fafc;
+
+.sell-car {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: calc(100vh - 80px);
+    padding: 40px 24px 80px;
+
+    background-color: $background-light;
+    color: $text-primary;
+    font-family: inherit;
+
+    &__title {
+        max-width: 1200px;
+        margin: 0 auto 8px;
+
+        color: $text-primary;
+        font-size: 32px;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.6px;
+    }
+
+    &__description {
+        max-width: 1200px;
+        margin: 0 auto;
+
+        color: $text-muted;
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    &__placeholder {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        width: 100%;
+        max-width: 1200px;
+        min-height: 320px;
+        margin: 24px auto 0;
+        padding: 32px;
+
+        background-color: #fff;
+        border: 1px solid $border-color;
+        border-radius: 14px;
+
+        h2 {
+            margin: 0;
+            color: $text-secondary;
+            font-size: 20px;
+            font-weight: 600;
+            text-align: center;
+        }
+    }
+}
+
+.sell-car-progress {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1200px;
+    margin: 28px auto 0;
+    padding: 24px 30px 22px;
+
+    background-color: #fff;
+    border: 1px solid $border-color;
+    border-radius: 14px;
+
+    box-shadow:
+        0 4px 12px rgba(15, 23, 42, 0.035),
+        0 1px 3px rgba(15, 23, 42, 0.025);
+
+    &__list {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0;
+
+        width: 100%;
+        margin: 0;
+        padding: 0;
+
+        list-style: none;
+    }
+
+    &__item {
+        position: relative;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+
+        min-width: 0;
+
+        &::after {
+            content: '';
+
+            position: absolute;
+            top: 19px;
+            left: calc(50% + 25px);
+            z-index: 0;
+
+            width: calc(100% - 50px);
+            height: 2px;
+
+            background-color: $border-color;
+
+            transition: background-color 0.2s ease;
+        }
+
+        &:last-child::after {
+            display: none;
+        }
+
+        &--active {
+            .sell-car-progress__number {
+                background-color: $primary-blue;
+                border-color: $primary-blue;
+                color: #fff;
+
+                box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+            }
+
+            .sell-car-progress__label {
+                color: $primary-blue;
+                font-weight: 600;
+            }
+        }
+
+        &--completed {
+            &::after {
+                background-color: $primary-blue;
+            }
+
+            .sell-car-progress__number {
+                background-color: #eff6ff;
+                border-color: $primary-blue;
+                color: transparent;
+                font-size: 0;
+
+                &::before {
+                    content: '✓';
+
+                    color: $primary-blue;
+                    font-size: 18px;
+                    font-weight: 700;
+                    line-height: 1;
+                }
+            }
+
+            .sell-car-progress__label {
+                color: $text-secondary;
+                font-weight: 500;
+            }
+        }
+    }
+
+    &__number {
+        position: relative;
+        z-index: 1;
+
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        width: 40px;
+        height: 40px;
+
+        background-color: #fff;
+        border: 2px solid $border-color;
+        border-radius: 50%;
+
+        color: $text-placeholder;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1;
+
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease,
+            color 0.2s ease,
+            box-shadow 0.2s ease;
+    }
+
+    &__label {
+        display: block;
+        max-width: 180px;
+        min-width: 0;
+
+        color: $text-placeholder;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.45;
+        text-align: center;
+        overflow-wrap: break-word;
+
+        transition: color 0.2s ease;
+    }
+}
+
+.vehicle-details,
+.condition-history,
+.photos-description,
+.price-contact {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1200px;
+    margin: 24px auto 0;
+    padding: 30px;
+
+    background-color: #fff;
+    border: 1px solid $border-color;
+    border-radius: 14px;
+
+    box-shadow:
+        0 4px 12px rgba(15, 23, 42, 0.035),
+        0 1px 3px rgba(15, 23, 42, 0.025);
+
+    &__title {
+        margin: 0 0 6px;
+
+        color: $text-primary;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: -0.3px;
+    }
+
+    &__description {
+        margin: 0 0 30px;
+
+        color: $text-muted;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    &__fields {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 20px;
+        row-gap: 24px;
+
+        width: 100%;
+        min-width: 0;
+    }
+
+    &__field {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        min-width: 0;
+
+        label {
+            display: block;
+            width: fit-content;
+
+            color: $text-secondary;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 20px;
+
+            cursor: pointer;
+        }
+
+        select,
+        input {
+            box-sizing: border-box;
+            display: block;
+
+            width: 100%;
+            min-width: 0;
+            height: 52px;
+            padding: 0 14px;
+
+            background-color: $background-light;
+            border: 1px solid $border-color;
+            border-radius: 10px;
+
+            color: $text-primary;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 20px;
+
+            outline: none;
+
+            transition:
+                border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                background-color 0.2s ease;
+
+            &:hover:not(:disabled) {
+                border-color: #94a3b8;
+            }
+
+            &:focus {
+                background-color: #fff;
+                border-color: $primary-blue;
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            }
+
+            &:disabled {
+                background-color: #f1f5f9;
+                border-color: $border-color;
+                color: $text-placeholder;
+                cursor: not-allowed;
+            }
+
+            &[aria-invalid='true'] {
+                border-color: #dc2626;
+
+                &:hover:not(:disabled) {
+                    border-color: #b91c1c;
+                }
+
+                &:focus {
+                    border-color: #dc2626;
+                    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+                }
+            }
+        }
+
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+
+            padding-right: 42px;
+
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 18px 18px;
+
+            cursor: pointer;
+
+            &:focus {
+                background-color: #fff;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+                background-repeat: no-repeat;
+            }
+
+            &:disabled {
+                background-color: #f1f5f9;
+                background-repeat: no-repeat;
+                opacity: 0.65;
+                cursor: not-allowed;
+            }
+
+            option {
+                background-color: #fff;
+                color: $text-secondary;
+                font-family: inherit;
+                font-size: 14px;
+            }
+        }
+
+        input {
+            &::placeholder {
+                color: $text-placeholder;
+                opacity: 1;
+            }
+
+            &[type='number'] {
+                appearance: textfield;
+                -moz-appearance: textfield;
+            }
+
+            &[type='number']::-webkit-outer-spin-button,
+            &[type='number']::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+        }
+    }
+
+    &__error {
+        display: block;
+        margin-top: -4px;
+
+        color: #dc2626;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.5;
+    }
+}
+
+.photos-description {
+    &__upload {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+
+        width: 100%;
+        padding: 24px;
+
+        background-color: $background-light;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+
+        transition:
+            border-color 0.2s ease,
+            background-color 0.2s ease,
+            box-shadow 0.2s ease;
+
+        &:hover {
+            border-color: #93c5fd;
+            background-color: #f5f9ff;
+        }
+
+        &:focus-within {
+            border-color: $primary-blue;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+        }
+
+        &:has(.photos-description__error) {
+            border-color: #fca5a5;
+        }
+    }
+
+    &__upload-label {
+        display: block;
+        width: fit-content;
+
+        color: $text-secondary;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 20px;
+
+        cursor: pointer;
+    }
+
+    &__input {
+        box-sizing: border-box;
+        display: block;
+
+        width: 100%;
+        min-width: 0;
+        padding: 12px 14px;
+
+        background-color: #fff;
+        border: 1px solid $border-color;
+        border-radius: 10px;
+
+        color: $text-muted;
+        font-family: inherit;
+        font-size: 13px;
+        line-height: 1.5;
+
+        cursor: pointer;
+
+        transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease;
+
+        &:hover {
+            border-color: #94a3b8;
+        }
+
+        &:focus-visible {
+            outline: none;
+            border-color: $primary-blue;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        &[aria-invalid='true'] {
+            border-color: #dc2626;
+        }
+
+        &::file-selector-button {
+            margin-right: 16px;
+            padding: 11px 18px;
+
+            background-color: $primary-blue;
+            border: 1px solid $primary-blue;
+            border-radius: 8px;
+
+            color: #fff;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 18px;
+
+            cursor: pointer;
+
+            transition:
+                background-color 0.2s ease,
+                border-color 0.2s ease;
+        }
+
+        &:hover::file-selector-button {
+            background-color: $primary-blue-hover;
+            border-color: $primary-blue-hover;
+        }
+    }
+
+    &__hint {
+        margin: 0;
+
+        color: $text-muted;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    &__gallery {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+
+        width: 100%;
+        margin-top: 22px;
+    }
+
+    &__photo {
+        position: relative;
+        isolation: isolate;
+
+        box-sizing: border-box;
+        min-width: 0;
+        aspect-ratio: 4 / 3;
+
+        overflow: hidden;
+
+        background-color: #f1f5f9;
+        border: 1px solid $border-color;
+        border-radius: 12px;
+
+        transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease;
+
+        &:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        }
+
+        img {
+            display: block;
+
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+            object-position: center;
+        }
+    }
+
+    &__cover {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 2;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        max-width: calc(100% - 56px);
+        margin: 0;
+        padding: 7px 10px;
+
+        background-color: $primary-blue;
+        border-radius: 7px;
+
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: center;
+
+        box-shadow: 0 2px 7px rgba(15, 23, 42, 0.14);
+    }
+
+    &__remove {
+        position: absolute;
+        top: 9px;
+        right: 9px;
+        z-index: 3;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 32px;
+        height: 32px;
+        padding: 0;
+
+        background-color: rgba(255, 255, 255, 0.96);
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        border-radius: 8px;
+
+        color: #dc2626;
+        font-family: inherit;
+        font-size: 23px;
+        font-weight: 400;
+        line-height: 1;
+
+        cursor: pointer;
+
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease,
+            color 0.2s ease,
+            transform 0.2s ease;
+
+        &:hover {
+            background-color: #fef2f2;
+            border-color: #fca5a5;
+            color: #b91c1c;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $primary-blue;
+            outline-offset: 2px;
+        }
+
+        &:active {
+            transform: scale(0.94);
+        }
+    }
+
+    &__controls {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        z-index: 2;
+
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    &__move-left,
+    &__move-right {
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 34px;
+        height: 34px;
+        padding: 0;
+
+        background-color: rgba(255, 255, 255, 0.96);
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        border-radius: 8px;
+
+        color: $text-secondary;
+        font-family: inherit;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1;
+
+        cursor: pointer;
+
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease,
+            color 0.2s ease,
+            transform 0.2s ease;
+
+        &:hover:not(:disabled) {
+            background-color: $primary-blue;
+            border-color: $primary-blue;
+            color: #fff;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $primary-blue;
+            outline-offset: 2px;
+        }
+
+        &:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        &:disabled {
+            background-color: rgba(241, 245, 249, 0.9);
+            border-color: #e2e8f0;
+            color: #b6c1d0;
+            cursor: not-allowed;
+        }
+    }
+
+    &__count {
+        margin: 12px 0 26px;
+
+        color: $text-muted;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.5;
+        text-align: right;
+    }
+
+    &__field {
+        textarea {
+            box-sizing: border-box;
+            display: block;
+
+            width: 100%;
+            min-width: 0;
+            min-height: 170px;
+            padding: 14px 16px;
+
+            resize: vertical;
+
+            background-color: $background-light;
+            border: 1px solid $border-color;
+            border-radius: 10px;
+
+            color: $text-primary;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.65;
+
+            outline: none;
+
+            transition:
+                border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                background-color 0.2s ease;
+
+            &::placeholder {
+                color: $text-placeholder;
+                opacity: 1;
+            }
+
+            &:hover {
+                border-color: #94a3b8;
+            }
+
+            &:focus {
+                background-color: #fff;
+                border-color: $primary-blue;
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            }
+
+            &[aria-invalid='true'] {
+                border-color: #dc2626;
+
+                &:hover {
+                    border-color: #b91c1c;
+                }
+
+                &:focus {
+                    border-color: #dc2626;
+                    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+                }
+            }
+        }
+    }
+
+    &__counter {
+        display: block;
+        align-self: flex-end;
+        margin-top: -2px;
+
+        color: $text-muted;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.4;
+        text-align: right;
+    }
+}
+
+.price-contact {
+    &__fields {
+        align-items: start;
+    }
+
+    &__field {
+        input[type='tel'] {
+            letter-spacing: 0.1px;
+        }
+
+        &--checkbox {
+            padding-top: 29px;
+        }
+    }
+
+    &__field--checkbox > .price-contact__checkbox {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        width: 100%;
+        min-height: 52px;
+        padding: 0 14px;
+
+        background-color: $background-light;
+        border: 1px solid $border-color;
+        border-radius: 10px;
+
+        cursor: pointer;
+
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease,
+            box-shadow 0.2s ease;
+
+        &:hover {
+            background-color: #f3f8ff;
+            border-color: #93c5fd;
+        }
+
+        &:has(input:checked) {
+            background-color: #eff6ff;
+            border-color: #93c5fd;
+        }
+
+        &:has(input:focus-visible) {
+            outline: 2px solid $primary-blue;
+            outline-offset: 2px;
+        }
+
+        input[type='checkbox'] {
+            position: relative;
+            box-sizing: border-box;
+            display: block;
+            appearance: none;
+            -webkit-appearance: none;
+            flex: 0 0 20px;
+
+            width: 20px;
+            min-width: 20px;
+            height: 20px;
+            margin: 0;
+            padding: 0;
+
+            background-color: #fff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 5px;
+            outline: none;
+
+            cursor: pointer;
+
+            transition:
+                background-color 0.2s ease,
+                border-color 0.2s ease;
+
+            &::after {
+                content: '';
+                position: absolute;
+                top: 2px;
+                left: 6px;
+
+                width: 5px;
+                height: 10px;
+
+                border: solid #fff;
+                border-width: 0 2px 2px 0;
+                opacity: 0;
+                transform: rotate(45deg);
+            }
+
+            &:checked {
+                background-color: $primary-blue;
+                border-color: $primary-blue;
+
+                &::after {
+                    opacity: 1;
+                }
+            }
+        }
+
+        &:hover input[type='checkbox']:not(:checked) {
+            border-color: $primary-blue;
+        }
+    }
+
+    &__checkbox-text {
+        flex: 1;
+        min-width: 0;
+
+        color: $text-secondary;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.4;
+    }
+
+    &__hint {
+        margin: 0;
+
+        color: $text-muted;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.55;
+    }
+}
+
+.review-publish {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1200px;
+    margin: 24px auto 0;
+    padding: 30px;
+
+    background-color: #fff;
+    border: 1px solid $border-color;
+    border-radius: 14px;
+
+    box-shadow:
+        0 4px 12px rgba(15, 23, 42, 0.035),
+        0 1px 3px rgba(15, 23, 42, 0.025);
+
+    &__title {
+        margin: 0 0 6px;
+
+        color: $text-primary;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: -0.3px;
+    }
+
+    &__description {
+        margin: 0 0 30px;
+
+        color: $text-muted;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    &__overview {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+        gap: 22px;
+
+        min-width: 0;
+    }
+
+    &__gallery {
+        min-width: 0;
+    }
+
+    &__main-photo,
+    &__gallery > img {
+        box-sizing: border-box;
+        display: block;
+
+        width: 100%;
+        aspect-ratio: 16 / 9;
+
+        object-fit: cover;
+        object-position: center;
+
+        background-color: #f1f5f9;
+        border: 1px solid $border-color;
+        border-radius: 12px;
+    }
+
+    &__thumbnails {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+
+        min-width: 0;
+        margin-top: 10px;
+    }
+
+    &__thumbnail,
+    &__thumbnails > img {
+        box-sizing: border-box;
+        display: block;
+
+        width: 100%;
+        min-width: 0;
+        aspect-ratio: 4 / 3;
+
+        object-fit: cover;
+        object-position: center;
+
+        background-color: #f1f5f9;
+        border: 1px solid $border-color;
+        border-radius: 9px;
+    }
+
+    &__summary {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 13px;
+
+        min-width: 0;
+        padding: 28px;
+
+        background-color: #f7faff;
+        border: 1px solid #dbeafe;
+        border-radius: 12px;
+
+        h3 {
+            margin: 0;
+
+            color: $text-primary;
+            font-size: clamp(20px, 2.2vw, 28px);
+            font-weight: 700;
+            line-height: 1.3;
+            letter-spacing: -0.5px;
+            overflow-wrap: anywhere;
+        }
+
+        p {
+            margin: 0;
+
+            color: $text-muted;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+
+            &:nth-of-type(2) {
+                margin-top: 4px;
+
+                color: $primary-blue;
+                font-size: clamp(24px, 2.7vw, 34px);
+                font-weight: 700;
+                line-height: 1.2;
+                letter-spacing: -0.5px;
+            }
+
+            &:nth-of-type(3) {
+                padding: 6px 11px;
+
+                background-color: #dbeafe;
+                border-radius: 100px;
+
+                color: $primary-blue-hover;
+                font-size: 12px;
+                font-weight: 600;
+                line-height: 1.35;
+            }
+        }
+    }
+
+    &__content {
+        display: grid;
+        grid-template-columns: minmax(0, 1.9fr) minmax(270px, 1fr);
+        align-items: start;
+        gap: 20px;
+
+        min-width: 0;
+        margin-top: 24px;
+    }
+
+    &__main,
+    &__sidebar {
+        min-width: 0;
+    }
+
+    &__main {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    &__vehicle,
+    &__history,
+    &__about,
+    &__contact {
+        box-sizing: border-box;
+        min-width: 0;
+        padding: 24px;
+
+        background-color: #fff;
+        border: 1px solid $border-color;
+        border-radius: 12px;
+
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
+
+        h3 {
+            margin: 0 0 20px;
+
+            color: $text-primary;
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.35;
+            letter-spacing: -0.2px;
+        }
+    }
+
+    &__details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 20px;
+        row-gap: 18px;
+
+        min-width: 0;
+    }
+
+    &__detail {
+        min-width: 0;
+        padding-bottom: 13px;
+
+        border-bottom: 1px solid #f1f5f9;
+
+        span {
+            display: block;
+            margin-bottom: 5px;
+
+            color: $text-muted;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        p {
+            margin: 0;
+
+            color: $text-secondary;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &__about {
+        > p {
+            margin: 0;
+
+            color: $text-secondary;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &__contact {
+        p {
+            margin: 0;
+            padding: 13px 0;
+
+            color: $text-secondary;
+            font-size: 14px;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+
+            &:first-of-type {
+                padding-top: 0;
+                border-bottom: 1px solid $border-color;
+            }
+
+            &:last-of-type {
+                padding-bottom: 0;
+            }
+        }
+    }
+}
+
+.form-navigation {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    width: 100%;
+    max-width: 1200px;
+    margin: 24px auto 0;
+    padding: 20px 24px;
+
+    background-color: #fff;
+    border: 1px solid $border-color;
+    border-radius: 14px;
+
+    box-shadow:
+        0 4px 12px rgba(15, 23, 42, 0.035),
+        0 1px 3px rgba(15, 23, 42, 0.025);
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    &__back,
+    &__save,
+    &__next {
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        flex-shrink: 0;
+
+        min-width: 110px;
+        height: 44px;
+        padding: 0 20px;
+
+        border: 1px solid $border-color;
+        border-radius: 10px;
+
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+        text-align: center;
+        white-space: nowrap;
+
+        cursor: pointer;
+
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease,
+            color 0.2s ease,
+            transform 0.18s ease;
+
+        &:focus-visible {
+            outline: 2px solid $primary-blue;
+            outline-offset: 3px;
+        }
+
+        &:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        &:disabled {
+            cursor: not-allowed;
+        }
+    }
+
+    &__back {
+        background-color: #fff;
+        color: $text-secondary;
+
+        &:hover:not(:disabled) {
+            background-color: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        &:disabled {
+            background-color: $background-light;
+            color: #a6b2c2;
+            border-color: $border-color;
+        }
+    }
+
+    &__save {
+        background-color: #fff;
+        color: $text-secondary;
+
+        &:hover:not(:disabled) {
+            background-color: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        &:disabled {
+            background-color: $background-light;
+            color: $text-placeholder;
+            border-color: $border-color;
+        }
+    }
+
+    &__next {
+        min-width: 136px;
+
+        background-color: $primary-blue;
+        border-color: $primary-blue;
+        color: #fff;
+
+        &:hover:not(:disabled) {
+            background-color: $primary-blue-hover;
+            border-color: $primary-blue-hover;
+        }
+
+        &:disabled {
+            background-color: #93c5fd;
+            border-color: #93c5fd;
+            color: #fff;
+        }
+    }
+}
+
+@media (max-width: 1024px) {
+    .vehicle-details,
+    .condition-history,
+    .photos-description,
+    .price-contact {
+        padding: 26px;
+
+        &__fields {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 18px;
+            row-gap: 22px;
+        }
+    }
+
+    .photos-description {
+        &__gallery {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+    }
+
+    .sell-car-progress {
+        padding: 22px 24px;
+
+        &__label {
+            font-size: 12px;
+        }
+    }
+}
+
+@media (max-width: 767px) {
+    .sell-car {
+        min-height: calc(100vh - 64px);
+        padding: 28px 16px 56px;
+
+        &__title {
+            font-size: 28px;
+        }
+
+        &__description {
+            font-size: 14px;
+        }
+
+        &__placeholder {
+            min-height: 260px;
+            margin-top: 20px;
+            padding: 24px;
+
+            h2 {
+                font-size: 18px;
+            }
+        }
+    }
+
+    .sell-car-progress {
+        margin-top: 24px;
+        padding: 20px 16px;
+
+        &__item {
+            gap: 8px;
+
+            &::after {
+                top: 17px;
+                left: calc(50% + 22px);
+                width: calc(100% - 44px);
+            }
+        }
+
+        &__number {
+            width: 36px;
+            height: 36px;
+            font-size: 13px;
+        }
+
+        &__label {
+            font-size: 11px;
+        }
+    }
+
+    .vehicle-details,
+    .condition-history,
+    .photos-description,
+    .price-contact {
+        margin-top: 20px;
+        padding: 22px;
+
+        &__title {
+            font-size: 21px;
+        }
+
+        &__description {
+            margin-bottom: 24px;
+        }
+
+        &__fields {
+            grid-template-columns: minmax(0, 1fr);
+            row-gap: 18px;
+        }
+
+        &__field {
+            select,
+            input {
+                height: 48px;
+            }
+        }
+    }
+
+    .photos-description {
+        &__upload {
+            padding: 20px;
+        }
+
+        &__gallery {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        &__field {
+            textarea {
+                min-height: 150px;
+            }
+        }
+    }
+
+    .price-contact {
+        &__field--checkbox {
+            padding-top: 29px;
+        }
+
+        &__field--checkbox > .price-contact__checkbox {
+            min-height: 48px;
+        }
+    }
+
+    .form-navigation {
+        margin-top: 20px;
+        padding: 16px;
+
+        &__back,
+        &__save,
+        &__next {
+            min-width: 0;
+            height: 44px;
+            padding: 0 16px;
+            font-size: 13px;
+        }
+    }
+}
+
+@media (max-width: 480px) {
+    .sell-car {
+        padding: 24px 12px 48px;
+
+        &__title {
+            font-size: 25px;
+        }
+
+        &__description {
+            font-size: 13px;
+        }
+
+        &__placeholder {
+            min-height: 220px;
+            padding: 20px 16px;
+            border-radius: 12px;
+
+            h2 {
+                font-size: 17px;
+            }
+        }
+    }
+
+    .sell-car-progress {
+        margin-top: 20px;
+        padding: 18px 10px 16px;
+        border-radius: 12px;
+
+        &__item {
+            gap: 8px;
+
+            &::after {
+                top: 15px;
+                left: calc(50% + 19px);
+                width: calc(100% - 38px);
+            }
+
+            &--completed {
+                .sell-car-progress__number::before {
+                    font-size: 15px;
+                }
+            }
+        }
+
+        &__number {
+            width: 32px;
+            height: 32px;
+            font-size: 12px;
+        }
+
+        &__label {
+            font-size: 10px;
+            line-height: 1.35;
+        }
+    }
+
+    .vehicle-details,
+    .condition-history,
+    .photos-description,
+    .price-contact {
+        margin-top: 20px;
+        padding: 18px 16px;
+        border-radius: 12px;
+
+        &__title {
+            font-size: 20px;
+        }
+
+        &__description {
+            margin-bottom: 22px;
+            font-size: 13px;
+        }
+
+        &__field {
+            gap: 8px;
+
+            label {
+                font-size: 13px;
+            }
+
+            select,
+            input {
+                height: 48px;
+                padding-left: 12px;
+                padding-right: 12px;
+                font-size: 16px;
+            }
+
+            select {
+                padding-right: 38px;
+                background-position: right 12px center;
+                background-repeat: no-repeat;
+            }
+        }
+    }
+
+    .photos-description {
+        &__upload {
+            gap: 12px;
+            padding: 16px;
+            border-radius: 10px;
+        }
+
+        &__input {
+            padding: 10px;
+
+            font-size: 12px;
+
+            &::file-selector-button {
+                margin-right: 10px;
+                padding: 10px 12px;
+                font-size: 12px;
+            }
+        }
+
+        &__hint {
+            font-size: 11px;
+        }
+
+        &__gallery {
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        &__photo {
+            border-radius: 10px;
+        }
+
+        &__cover {
+            top: 7px;
+            left: 7px;
+
+            padding: 6px 8px;
+
+            font-size: 10px;
+            border-radius: 6px;
+        }
+
+        &__remove {
+            top: 7px;
+            right: 7px;
+
+            width: 28px;
+            height: 28px;
+
+            font-size: 20px;
+            border-radius: 7px;
+        }
+
+        &__controls {
+            bottom: 7px;
+            left: 7px;
+            gap: 6px;
+        }
+
+        &__move-left,
+        &__move-right {
+            width: 30px;
+            height: 30px;
+            font-size: 16px;
+            border-radius: 7px;
+        }
+
+        &__count {
+            margin: 12px 0 22px;
+            font-size: 12px;
+        }
+
+        &__field {
+            textarea {
+                min-height: 145px;
+                padding: 12px;
+                font-size: 16px;
+            }
+        }
+    }
+
+    .price-contact {
+        &__field--checkbox > .price-contact__checkbox {
+            padding: 0 12px;
+            gap: 10px;
+        }
+
+        &__hint {
+            font-size: 11px;
+        }
+    }
+
+    .form-navigation {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+
+        padding: 14px;
+        border-radius: 12px;
+
+        &__back {
+            width: 100%;
+        }
+
+        &__actions {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 10px;
+            width: 100%;
+        }
+
+        &__save,
+        &__next {
+            width: 100%;
+            padding: 0 10px;
+        }
+    }
+}
+
+@media (max-width: 360px) {
+    .sell-car-progress {
+        padding: 16px 6px;
+
+        &__label {
+            font-size: 9px;
+        }
+    }
+
+    .photos-description {
+        &__upload {
+            padding: 12px;
+        }
+
+        &__gallery {
+            gap: 8px;
+        }
+
+        &__cover {
+            font-size: 9px;
+            padding: 5px 6px;
+        }
+
+        &__controls {
+            gap: 5px;
+        }
+
+        &__move-left,
+        &__move-right {
+            width: 28px;
+            height: 28px;
+        }
+    }
+
+    .form-navigation {
+        &__back,
+        &__save,
+        &__next {
+            font-size: 12px;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sell-car-progress {
+        &__item::after,
+        &__number,
+        &__label {
+            transition: none;
+        }
+    }
+
+    .vehicle-details__field,
+    .condition-history__field,
+    .photos-description__field,
+    .price-contact__field {
+        select,
+        input,
+        textarea {
+            transition: none;
+        }
+    }
+
+    .photos-description {
+        &__upload,
+        &__input,
+        &__photo,
+        &__remove,
+        &__move-left,
+        &__move-right {
+            transition: none;
+        }
+
+        &__input::file-selector-button {
+            transition: none;
+        }
+    }
+
+    .price-contact__field--checkbox > .price-contact__checkbox,
+    .price-contact__field--checkbox > .price-contact__checkbox input[type='checkbox'] {
+        transition: none;
+    }
+
+    .form-navigation {
+        &__back,
+        &__save,
+        &__next {
+            transition: none;
+        }
+    }
+}
+
+@media (max-width: 1024px) {
+    .review-publish {
+        padding: 26px;
+
+        &__overview {
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+            gap: 18px;
+        }
+
+        &__summary {
+            padding: 22px;
+        }
+
+        &__content {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+}
+
+@media (max-width: 767px) {
+    .review-publish {
+        margin-top: 20px;
+        padding: 22px;
+
+        &__title {
+            font-size: 21px;
+        }
+
+        &__description {
+            margin-bottom: 24px;
+        }
+
+        &__overview {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 16px;
+        }
+
+        &__summary {
+            gap: 10px;
+            padding: 20px;
+        }
+
+        &__content {
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        &__main {
+            gap: 16px;
+        }
+
+        &__vehicle,
+        &__history,
+        &__about,
+        &__contact {
+            padding: 20px;
+        }
+    }
+}
+
+@media (max-width: 480px) {
+    .review-publish {
+        padding: 18px 16px;
+        border-radius: 12px;
+
+        &__title {
+            font-size: 20px;
+        }
+
+        &__description {
+            margin-bottom: 22px;
+            font-size: 13px;
+        }
+
+        &__main-photo,
+        &__gallery > img {
+            border-radius: 10px;
+        }
+
+        &__thumbnails {
+            gap: 7px;
+            margin-top: 8px;
+        }
+
+        &__thumbnail,
+        &__thumbnails > img {
+            border-radius: 7px;
+        }
+
+        &__summary {
+            padding: 18px;
+            border-radius: 10px;
+
+            h3 {
+                font-size: 22px;
+            }
+
+            p:nth-of-type(2) {
+                font-size: 27px;
+            }
+        }
+
+        &__vehicle,
+        &__history,
+        &__about,
+        &__contact {
+            padding: 18px 16px;
+            border-radius: 10px;
+
+            h3 {
+                margin-bottom: 16px;
+                font-size: 17px;
+            }
+        }
+
+        &__details {
+            column-gap: 12px;
+            row-gap: 14px;
+        }
+
+        &__detail {
+            padding-bottom: 11px;
+
+            span {
+                font-size: 11px;
+            }
+
+            p {
+                font-size: 13px;
+            }
+        }
+
+        &__about > p,
+        &__contact p {
+            font-size: 13px;
+        }
+    }
+}
+
+@media (max-width: 360px) {
+    .review-publish {
+        &__details {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        &__summary {
+            h3 {
+                font-size: 20px;
+            }
+        }
+    }
+}
+
+.sell-car {
+    &__success-icon {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 88px;
+        height: 88px;
+        margin-bottom: 19px;
+    }
+
+    &__success-icon-svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+    }
+
+    &__success-icon-bg {
+        fill: #dcfce7;
+        transform: scale(0.65);
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: sell-car-success-bg 460ms cubic-bezier(0.2, 1.5, 0.4, 1) 70ms both;
+    }
+
+    &__success-icon-ring {
+        fill: none;
+        stroke: #22c55e;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-dasharray: 201.1;
+        stroke-dashoffset: 201.1;
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: sell-car-success-ring 880ms ease-out 100ms both;
+    }
+
+    &__success-icon-check {
+        fill: none;
+        stroke: #15803d;
+        stroke-width: 4.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 40;
+        stroke-dashoffset: 40;
+        animation: sell-car-success-check 400ms ease-out 690ms both;
+    }
+
+    &__success-text {
+        margin: 12px 0 0;
+        color: $text-secondary;
+        text-align: center;
+        line-height: 1.6;
+    }
+
+    &__success-id {
+        margin: 8px 0 0;
+        color: $text-muted;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+        text-align: center;
+    }
+
+    &__success-redirect {
+        margin: 16px 0 0;
+        color: $text-muted;
+        font-size: 13px;
+        text-align: center;
+    }
+
+    &__success-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        margin-top: 24px;
+        padding: 10px 20px;
+        background-color: $primary-blue;
+        border-radius: 8px;
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover {
+            background-color: $primary-blue-hover;
+        }
+
+        &:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, 0.3);
+            outline-offset: 3px;
+        }
+    }
+
+    &__publish-error {
+        width: 100%;
+        max-width: 1200px;
+        margin: 16px auto 0;
+        padding: 12px 16px;
+        background-color: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        color: #b91c1c;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+}
+
+@keyframes sell-car-success-bg {
+    0% { opacity: 0; transform: scale(0.65); }
+    70% { opacity: 1; transform: scale(1.08); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes sell-car-success-ring {
+    from { stroke-dashoffset: 201.1; transform: rotate(-120deg); }
+    to { stroke-dashoffset: 0; transform: rotate(240deg); }
+}
+
+@keyframes sell-car-success-check {
+    from { stroke-dashoffset: 40; }
+    to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sell-car {
+        &__success-icon-bg,
+        &__success-icon-ring,
+        &__success-icon-check {
+            animation-duration: 0.01ms;
+            animation-delay: 0ms;
+        }
+    }
+}

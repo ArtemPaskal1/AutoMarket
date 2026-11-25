@@ -1,0 +1,423 @@
+$primary-blue: #2563eb;
+$primary-blue-hover: #1d4ed8;
+$text-primary: #0f172a;
+$text-secondary: #94a3b8;
+
+.sell-your-car {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 35px 24px 90px;
+
+    background-color: #ffffff;
+
+    &__inner {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 1700px;
+        margin: 0 auto;
+    }
+
+    &__banner {
+        position: relative;
+        isolation: isolate;
+
+        display: flex;
+        align-items: center;
+
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 420px;
+        padding: 60px 72px;
+
+        background-color: #071a35;
+        background-image:
+            linear-gradient(
+                90deg,
+                rgba(5, 17, 35, 0.35) 0%,
+                rgba(5, 17, 35, 0.25) 35%,
+                rgba(5, 17, 35, 0.05) 65%,
+                transparent 100%
+            ),
+            url('/images/sell-your-car-m5.webp');
+
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+
+        border-radius: 24px;
+        overflow: hidden;
+
+        box-shadow:
+            0 18px 45px rgba(15, 23, 42, 0.1),
+            0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    &__content {
+        position: relative;
+        z-index: 2;
+
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 22px;
+
+        width: 100%;
+        max-width: 620px;
+        min-width: 0;
+    }
+
+    &__title {
+        max-width: 600px;
+        margin: 0;
+
+        color: #ffffff;
+        font-size: clamp(36px, 3.2vw, 54px);
+        font-weight: 750;
+        line-height: 1.1;
+        letter-spacing: -0.035em;
+    }
+
+    &__description {
+        max-width: 540px;
+        margin: 0;
+
+        color: #cbd5e1;
+        font-size: 18px;
+        font-weight: 400;
+        line-height: 1.65;
+    }
+
+    &__button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+
+        box-sizing: border-box;
+        min-height: 54px;
+        margin-top: 8px;
+        padding: 14px 28px;
+
+        background-color: $primary-blue;
+        border: 1px solid $primary-blue;
+        border-radius: 11px;
+
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.4;
+        text-decoration: none;
+        white-space: nowrap;
+
+        cursor: pointer;
+
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.25);
+
+        transition:
+            background-color 0.25s ease,
+            border-color 0.25s ease,
+            box-shadow 0.25s ease,
+            transform 0.25s ease;
+
+        svg {
+            display: block;
+            flex-shrink: 0;
+
+            width: 20px;
+            height: 20px;
+
+            transition: transform 0.25s ease;
+        }
+
+        &:hover {
+            background-color: $primary-blue-hover;
+            border-color: $primary-blue-hover;
+            transform: translateY(-3px);
+
+            box-shadow: 0 10px 26px rgba(37, 99, 235, 0.35);
+
+            svg {
+                transform: translateX(4px);
+            }
+        }
+
+        &:active {
+            transform: translateY(0);
+        }
+
+        &:focus-visible {
+            outline: 2px solid #ffffff;
+            outline-offset: 4px;
+        }
+    }
+
+    @media (min-width: 1800px) {
+        &__inner {
+            max-width: 1780px;
+        }
+
+        &__banner {
+            min-height: 440px;
+            padding: 70px 80px;
+        }
+
+        &__content {
+            max-width: 660px;
+        }
+
+        &__title {
+            font-size: 56px;
+        }
+
+        &__description {
+            font-size: 19px;
+        }
+    }
+
+    @media (max-width: 1399px) {
+        padding: 30px 24px 80px;
+
+        &__banner {
+            min-height: 380px;
+            padding: 48px 52px;
+        }
+
+        &__content {
+            max-width: 510px;
+            gap: 18px;
+        }
+
+        &__title {
+            font-size: clamp(35px, 3.5vw, 46px);
+        }
+
+        &__description {
+            max-width: 460px;
+            font-size: 16px;
+        }
+
+        &__button {
+            min-height: 50px;
+            padding: 12px 24px;
+            font-size: 15px;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        padding: 24px 24px 70px;
+
+        &__banner {
+            min-height: 350px;
+            padding: 42px 36px;
+
+            background-position:
+                center,
+                57% center;
+            border-radius: 20px;
+        }
+
+        &__content {
+            max-width: 410px;
+            gap: 17px;
+        }
+
+        &__title {
+            font-size: 36px;
+        }
+
+        &__description {
+            max-width: 370px;
+            font-size: 15px;
+        }
+
+        &__button {
+            min-height: 48px;
+            margin-top: 6px;
+            padding: 12px 22px;
+            gap: 12px;
+        }
+    }
+
+    @media (max-width: 767px) {
+        padding: 20px 20px 60px;
+
+        &__banner {
+            min-height: 340px;
+            padding: 36px 30px;
+
+            background-image:
+                linear-gradient(90deg, rgba(5, 17, 35, 0.94) 0%, rgba(5, 17, 35, 0.8) 40%, rgba(5, 17, 35, 0.3) 100%),
+                url('/images/sell-your-car-m5.webp');
+
+            background-position:
+                center,
+                65% center;
+            border-radius: 18px;
+        }
+
+        &__content {
+            max-width: 380px;
+        }
+
+        &__title {
+            font-size: 34px;
+        }
+
+        &__description {
+            max-width: 340px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        &__button {
+            font-size: 14px;
+        }
+    }
+
+    @media (max-width: 599px) {
+        padding: 18px 16px 52px;
+
+        &__banner {
+            display: flex;
+            align-items: flex-start;
+
+            min-height: 470px;
+            padding: 32px 24px 220px;
+
+            background-color: #071a35;
+            background-image: radial-gradient(ellipse at 80% 80%, rgba(37, 99, 235, 0.18), transparent 65%);
+
+            border-radius: 16px;
+        }
+
+        &__banner::before {
+            content: '';
+
+            position: absolute;
+            z-index: 0;
+
+            right: 0;
+            bottom: 0;
+            left: 0;
+
+            height: 245px;
+
+            background-image: url('/images/sell-your-car-m5.webp');
+            background-size: auto 108%;
+            background-position: right bottom;
+            background-repeat: no-repeat;
+
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000000 30%, #000000 100%);
+
+            mask-image: linear-gradient(to bottom, transparent 0%, #000000 30%, #000000 100%);
+
+            pointer-events: none;
+        }
+
+        &__content {
+            max-width: 100%;
+            gap: 14px;
+        }
+
+        &__title {
+            max-width: 330px;
+            font-size: clamp(29px, 7vw, 36px);
+            line-height: 1.12;
+        }
+
+        &__description {
+            max-width: 370px;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        &__button {
+            min-height: 46px;
+            margin-top: 8px;
+            padding: 11px 20px;
+
+            border-radius: 9px;
+            font-size: 14px;
+
+            svg {
+                width: 18px;
+                height: 18px;
+            }
+        }
+    }
+
+    @media (max-width: 425px) {
+        padding: 16px 16px 44px;
+
+        &__banner {
+            min-height: 450px;
+            padding: 28px 20px 205px;
+
+            border-radius: 14px;
+        }
+
+        &__banner::before {
+            height: 215px;
+            background-size: auto 105%;
+        }
+
+        &__title {
+            max-width: 290px;
+            font-size: 30px;
+        }
+
+        &__description {
+            max-width: 310px;
+            font-size: 13px;
+        }
+
+        &__button {
+            min-height: 44px;
+            padding: 10px 18px;
+            font-size: 13px;
+        }
+    }
+
+    @media (max-width: 360px) {
+        padding: 14px 12px 40px;
+
+        &__banner {
+            min-height: 440px;
+            padding: 26px 18px 190px;
+        }
+
+        &__banner::before {
+            height: 195px;
+        }
+
+        &__title {
+            font-size: 28px;
+        }
+
+        &__description {
+            font-size: 12px;
+        }
+    }
+
+    @media (hover: none) {
+        &__button:hover {
+            background-color: $primary-blue;
+            border-color: $primary-blue;
+
+            transform: none;
+
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.25);
+
+            svg {
+                transform: none;
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &__button,
+        &__button svg {
+            transition: none;
+        }
+    }
+}
