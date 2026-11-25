@@ -623,8 +623,8 @@ $background-light: #f8fafc;
         }
 
         &__header {
-            min-height: 290px;
-            padding: 82px 18px 84px;
+            min-height: 242px;
+            padding: 82px 18px 36px;
             border-radius: 16px;
 
             background-size:
@@ -654,7 +654,7 @@ $background-light: #f8fafc;
             grid-template-columns: minmax(0, 1fr);
             width: calc(100% - 8px);
             gap: 18px;
-            margin-top: -48px;
+            margin-top: 14px;
 
             > .catalog-car-card {
                 width: 100%;
@@ -664,7 +664,7 @@ $background-light: #f8fafc;
         &__empty {
             width: calc(100% - 8px);
             min-height: 280px;
-            margin-top: -48px;
+            margin-top: 14px;
             padding: 40px 18px;
             border-radius: 16px;
         }
@@ -685,8 +685,8 @@ $background-light: #f8fafc;
         }
 
         &__header {
-            min-height: 270px;
-            padding: 76px 14px 76px;
+            min-height: 230px;
+            padding: 76px 14px 36px;
             border-radius: 14px;
         }
 
@@ -702,12 +702,10 @@ $background-light: #f8fafc;
         &__grid {
             width: 100%;
             gap: 16px;
-            margin-top: -40px;
         }
 
         &__empty {
             width: 100%;
-            margin-top: -40px;
             border-radius: 14px;
         }
 
