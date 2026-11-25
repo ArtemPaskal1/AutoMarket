@@ -1036,28 +1036,28 @@ $background-light: #f8fafc;
             font-size: 14px;
             line-height: 1.5;
             overflow-wrap: anywhere;
+        }
 
-            &:nth-of-type(2) {
-                margin-top: 4px;
+        > .review-publish__price {
+            margin-top: 4px;
 
-                color: $primary-blue;
-                font-size: clamp(24px, 2.7vw, 34px);
-                font-weight: 700;
-                line-height: 1.2;
-                letter-spacing: -0.5px;
-            }
+            color: var(--listing-price-color);
+            font-size: clamp(24px, 2.7vw, 34px);
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.5px;
+        }
 
-            &:nth-of-type(3) {
-                padding: 6px 11px;
+        > .review-publish__negotiable {
+            padding: 6px 11px;
 
-                background-color: #dbeafe;
-                border-radius: 100px;
+            background-color: #dbeafe;
+            border-radius: 100px;
 
-                color: $primary-blue-hover;
-                font-size: 12px;
-                font-weight: 600;
-                line-height: 1.35;
-            }
+            color: $primary-blue-hover;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.35;
         }
     }
 
@@ -1857,7 +1857,7 @@ $background-light: #f8fafc;
                 font-size: 22px;
             }
 
-            p:nth-of-type(2) {
+            > .review-publish__price {
                 font-size: 27px;
             }
         }

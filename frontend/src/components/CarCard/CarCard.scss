@@ -200,7 +200,7 @@ $background-light: #f8fafc;
     &__price {
         margin: 12px 0 0;
 
-        color: $text-primary;
+        color: var(--listing-price-color);
         font-size: 26px;
         font-weight: 750;
         line-height: 1.25;

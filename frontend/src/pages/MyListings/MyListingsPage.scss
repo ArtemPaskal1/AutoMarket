@@ -314,7 +314,7 @@
 
     &__item-price {
         margin: 0;
-        color: #2563eb;
+        color: var(--listing-price-color);
         font-size: 28px;
         font-weight: 800;
         line-height: 1.2;

@@ -1,5 +1,4 @@
 $blue: #2563eb;
-$green: #16a34a;
 $text: #334155;
 $muted: #64748b;
 $border: #e2e8f0;
@@ -103,11 +102,13 @@ $border: #e2e8f0;
     }
 
     &__heading {
+        min-width: 0;
         margin: 0;
         color: #0f172a;
         font-size: 20px;
         font-weight: 700;
         line-height: 1.35;
+        overflow-wrap: anywhere;
     }
 
     &__title-link {
@@ -165,12 +166,14 @@ $border: #e2e8f0;
     }
 
     &__price {
+        max-width: 100%;
         margin: 0;
-        color: $green;
+        color: var(--listing-price-color);
         font-size: 27px;
         font-weight: 800;
         line-height: 1.2;
         letter-spacing: -0.025em;
+        overflow-wrap: anywhere;
     }
 
     &__specs {
@@ -186,9 +189,16 @@ $border: #e2e8f0;
         display: inline-flex;
         align-items: center;
         gap: 8px;
+        min-width: 0;
+        max-width: 100%;
         color: $muted;
         font-size: 13px;
         line-height: 1.5;
+
+        span {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
 
         svg {
             flex-shrink: 0;

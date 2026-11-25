@@ -72,11 +72,11 @@ function ReviewPublishStep({ formData, isEditing = false }) {
                         {formData.brand} {formData.model} · {formData.year}
                     </h3>
                     <p>{formData.city}</p>
-                    <p>
+                    <p className="review-publish__price">
                         {formData.currency === 'EUR' ? '€' : '$'}
                         {Number(formData.price).toLocaleString('en-US')}
                     </p>
-                    {formData.isNegotiable && <p>Negotiable</p>}
+                    {formData.isNegotiable && <p className="review-publish__negotiable">Negotiable</p>}
                 </div>
             </div>
 
