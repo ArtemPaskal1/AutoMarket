@@ -1,7 +1,7 @@
 //@ts-nocheck
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { X, Search, SlidersHorizontal } from 'lucide-react';
+import { X, Search, SlidersHorizontal, LayoutGrid, List } from 'lucide-react';
 import CatalogCarCard from '../../components/CatalogCarCard/CatalogCarCard';
 import CatalogDropdown from './components/CatalogDropdown';
 import CatalogFilters from './components/CatalogFilters';
@@ -71,6 +71,7 @@ function CatalogPage() {
     const [searchParams, setSearchParams] = useSearchParams();
     const sortBy = searchParams.get('sort') || 'newest';
     const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+    const [isGridView, setIsGridView] = useState(true);
     const [cars, setCars] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
@@ -291,6 +292,27 @@ function CatalogPage() {
                                 instant
                                 sort
                             />
+
+                            <div className="catalog__view-switch" role="group" aria-label="Catalog view">
+                                <button
+                                    className="catalog__view-button"
+                                    type="button"
+                                    aria-label="Grid view"
+                                    title="Grid view"
+                                    aria-pressed={isGridView}
+                                    onClick={() => setIsGridView(true)}>
+                                    <LayoutGrid size={18} aria-hidden="true" />
+                                </button>
+                                <button
+                                    className="catalog__view-button"
+                                    type="button"
+                                    aria-label="List view"
+                                    title="List view"
+                                    aria-pressed={!isGridView}
+                                    onClick={() => setIsGridView(false)}>
+                                    <List size={18} aria-hidden="true" />
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -341,9 +363,9 @@ function CatalogPage() {
                             <p className="catalog__empty-description">{error}</p>
                         </div>
                     ) : cars.length > 0 ? (
-                        <div className="catalog__list">
+                        <div className={isGridView ? 'catalog__list catalog__list--grid' : 'catalog__list'}>
                             {cars.map((car) => (
-                                <CatalogCarCard key={car._id} car={car} />
+                                <CatalogCarCard key={car._id} car={car} isGridView={isGridView} />
                             ))}
                         </div>
                     ) : (

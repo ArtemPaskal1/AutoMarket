@@ -14,6 +14,8 @@ import {
     CheckCircle2
 } from 'lucide-react';
 import { useState } from 'react';
+import ShowroomMap from '../../components/ShowroomMap/ShowroomMap.jsx';
+import useShowroomAddressSearch from '../../hooks/useShowroomAddressSearch.js';
 import './Register.scss';
 
 function Register() {
@@ -29,8 +31,12 @@ function Register() {
         city: '',
         street: '',
         email: '',
+        phone: '',
         password: '',
-        confirmPassword: ''
+        confirmPassword: '',
+        showroomAddress: { country: '', city: '', street: '' },
+        showroomLocation: null,
+        showPublicAddress: false
     });
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -38,6 +44,14 @@ function Register() {
     const [errorSequence, setErrorSequence] = useState(0);
     const [success, setSuccess] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isMapOpen, setIsMapOpen] = useState(false);
+    const [draftLocation, setDraftLocation] = useState(null);
+    const {
+        addressMatch, addressSearchError, isSearchingAddress, isLookingUpPin, hasShowroomAddress,
+        pinAddress, updatePinAddress, handleFindAddress, handleFindPinAddress, resetAddressSearch
+    } = useShowroomAddressSearch(formData?.showroomAddress, setDraftLocation);
+    const showroomAddress = pinAddress ?? formData?.showroomAddress;
+
     function handleChange(event) {
         const { name, value } = event.target;
         setFormData((prev) => ({
@@ -45,12 +59,80 @@ function Register() {
             [name]: value
         }));
     }
+
+    function handleShowroomChange(event) {
+        const { name, value, checked, type } = event.target;
+
+        if (type === 'checkbox') {
+            setFormData((prev) => ({ ...prev, showPublicAddress: checked }));
+            return;
+        }
+
+        if (pinAddress) {
+            updatePinAddress(name, value);
+            return;
+        }
+
+        const addressChanged = formData.showroomAddress[name].trim() !== value.trim();
+
+        if (addressChanged) {
+            resetAddressSearch();
+            setDraftLocation(null);
+        }
+
+        setFormData((prev) => ({
+            ...prev,
+            showroomAddress: { ...prev.showroomAddress, [name]: value },
+            showroomLocation: addressChanged ? null : prev.showroomLocation
+        }));
+    }
+
+    function handleOpenMap() {
+        resetAddressSearch();
+        setDraftLocation(formData.showroomLocation);
+        setIsMapOpen(true);
+    }
+
+    function handleCloseMap() {
+        resetAddressSearch();
+        setIsMapOpen(false);
+        setDraftLocation(null);
+    }
+
+    function handlePickLocation(location) {
+        setDraftLocation(location);
+        handleFindPinAddress(location);
+    }
+
+    function handleConfirmPin() {
+        if (!draftLocation || isSearchingAddress) return;
+
+        setFormData((prev) => ({
+            ...prev,
+            showroomAddress: pinAddress ?? prev.showroomAddress,
+            showroomLocation: draftLocation
+        }));
+        handleCloseMap();
+    }
+
+    function handleRemovePin() {
+        setFormData((prev) => ({ ...prev, showroomLocation: null }));
+    }
+
+    function handleBack() {
+        handleCloseMap();
+        setStep(1);
+    }
+
     function showError(message) {
         setError(message);
         setErrorSequence((prev) => prev + 1);
     }
+
     async function handleSubmit(event) {
         event.preventDefault();
+        if (isMapOpen || isSubmitting) return;
+
         setError('');
         if (accountType === 'private') {
             if (!formData.firstName.trim() || !formData.lastName.trim()) {
@@ -68,6 +150,13 @@ function Register() {
                 showError('Please complete all company details.');
                 return;
             }
+
+            const { country, city, street } = formData.showroomAddress;
+
+            if (formData.showPublicAddress && (!country.trim() || !city.trim() || !street.trim())) {
+                showError('Enter the country, city and street to show your showroom address in listings.');
+                return;
+            }
         }
         if (!emailRegex.test(formData.email.trim())) {
             showError('Please enter a valid email address.');
@@ -81,6 +170,19 @@ function Register() {
             showError('Passwords do not match.');
             return;
         }
+
+        const normalizedPhone = formData.phone.replace(/[\s()-]/g, '');
+
+        if (!formData.phone) {
+            showError('Please enter a phone number.');
+            return;
+        }
+
+        if (!/^\+?\d{7,15}$/.test(normalizedPhone)) {
+            showError('Enter a valid phone number.');
+            return;
+        }
+
         console.log('Validation passed');
         let payload;
         if (accountType === 'private') {
@@ -89,6 +191,7 @@ function Register() {
                 firstName: formData.firstName.trim(),
                 lastName: formData.lastName.trim(),
                 email: formData.email.trim(),
+                phone: normalizedPhone,
                 password: formData.password
             };
         } else if (accountType === 'business') {
@@ -101,7 +204,11 @@ function Register() {
                     city: formData.city.trim(),
                     street: formData.street.trim()
                 },
+                showroomAddress: formData.showroomAddress,
+                showroomLocation: formData.showroomLocation,
+                showPublicAddress: formData.showPublicAddress,
                 email: formData.email.trim(),
+                contactPhone: normalizedPhone,
                 password: formData.password
             };
         }
@@ -127,6 +234,7 @@ function Register() {
             setIsSubmitting(false);
         }
     }
+
     return (
         <main className="register">
             <div className="register__inner">
@@ -259,6 +367,7 @@ function Register() {
                                                 required
                                             />
                                         </div>
+
                                         <div className="register__field">
                                             <label htmlFor="lastName" className="register__label">
                                                 Last name *
@@ -278,7 +387,7 @@ function Register() {
                                     </>
                                 ) : (
                                     <>
-                                        <div className="register__field register__field--full">
+                                        <div className="register__field">
                                             <label htmlFor="companyName" className="register__label">
                                                 Company name *
                                             </label>
@@ -294,7 +403,7 @@ function Register() {
                                                 required
                                             />
                                         </div>
-                                        <div className="register__field register__field--full">
+                                        <div className="register__field">
                                             <label htmlFor="registrationNumber" className="register__label">
                                                 Registration number *
                                             </label>
@@ -305,11 +414,12 @@ function Register() {
                                                 className="register__input"
                                                 value={formData.registrationNumber}
                                                 onChange={handleChange}
-                                                placeholder="Enter company registration number"
+                                                placeholder="Registration number"
                                                 required
                                             />
                                         </div>
-                                        <div className="register__field">
+
+                                        <div className="register__field register__field--legal">
                                             <label htmlFor="country" className="register__label">
                                                 Country *
                                             </label>
@@ -325,7 +435,8 @@ function Register() {
                                                 required
                                             />
                                         </div>
-                                        <div className="register__field">
+
+                                        <div className="register__field register__field--legal">
                                             <label htmlFor="city" className="register__label">
                                                 City *
                                             </label>
@@ -341,7 +452,8 @@ function Register() {
                                                 required
                                             />
                                         </div>
-                                        <div className="register__field register__field--full">
+
+                                        <div className="register__field register__field--full register__field--legal">
                                             <label htmlFor="street" className="register__label">
                                                 Legal address *
                                             </label>
@@ -352,14 +464,157 @@ function Register() {
                                                 className="register__input"
                                                 value={formData.street}
                                                 onChange={handleChange}
-                                                placeholder="Street and building number"
+                                                placeholder="Street and number"
                                                 autoComplete="street-address"
                                                 required
                                             />
                                         </div>
+
+                                        <section className="register__showroom" aria-labelledby="showroom-title">
+                                            <h2 className="register__showroom-title" id="showroom-title">
+                                                Showroom address
+                                            </h2>
+                                            <div className="register__showroom-fields">
+                                                <div className="register__field">
+                                                    <label htmlFor="showroom-country" className="register__label">
+                                                        Country
+                                                    </label>
+                                                    <input
+                                                        id="showroom-country"
+                                                        name="country"
+                                                        type="text"
+                                                        className="register__input"
+                                                        value={showroomAddress?.country ?? ''}
+                                                        onChange={handleShowroomChange}
+                                                        placeholder="Showroom country"
+                                                        autoComplete="section-showroom country-name"
+                                                        maxLength={100}
+                                                        required={formData.showPublicAddress}
+                                                    />
+                                                </div>
+
+                                                <div className="register__field">
+                                                    <label htmlFor="showroom-city" className="register__label">
+                                                        City
+                                                    </label>
+                                                    <input
+                                                        id="showroom-city"
+                                                        name="city"
+                                                        type="text"
+                                                        className="register__input"
+                                                        value={showroomAddress?.city ?? ''}
+                                                        onChange={handleShowroomChange}
+                                                        placeholder="Showroom city"
+                                                        autoComplete="section-showroom address-level2"
+                                                        maxLength={100}
+                                                        required={formData.showPublicAddress}
+                                                    />
+                                                </div>
+
+                                                <div className="register__field register__field--full">
+                                                    <label htmlFor="showroom-street" className="register__label">
+                                                        Street
+                                                    </label>
+                                                    <input
+                                                        id="showroom-street"
+                                                        name="street"
+                                                        type="text"
+                                                        className="register__input"
+                                                        value={showroomAddress?.street ?? ''}
+                                                        onChange={handleShowroomChange}
+                                                        placeholder="Street and number"
+                                                        autoComplete="section-showroom street-address"
+                                                        maxLength={200}
+                                                        required={formData.showPublicAddress}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="register__showroom-map">
+                                                {isMapOpen ? (
+                                                    <>
+                                                        <div className="register__showroom-map-actions">
+                                                            <button
+                                                                type="button"
+                                                                className="register__showroom-map-button"
+                                                                onClick={handleFindAddress}
+                                                                disabled={!hasShowroomAddress || isSearchingAddress}>
+                                                                {isLookingUpPin ? 'Looking up pin...' : isSearchingAddress ? 'Finding address...' : 'Find showroom address'}
+                                                            </button>
+                                                        </div>
+                                                        {!hasShowroomAddress && (
+                                                            <p className="register__showroom-map-hint">
+                                                                Enter the street and number, city and country to search.
+                                                            </p>
+                                                        )}
+                                                        {addressSearchError && (
+                                                            <p className="register__showroom-map-hint register__showroom-map-hint--error" role="status">
+                                                                {addressSearchError}
+                                                            </p>
+                                                        )}
+                                                        {addressMatch && (
+                                                            <p className="register__showroom-map-hint" role="status">
+                                                                {addressMatch.label && <strong>{addressMatch.label}. </strong>}
+                                                                {addressMatch.hasHouseNumber
+                                                                    ? 'Check the suggested pin before confirming.'
+                                                                    : 'Approximate match. Move the pin to the showroom entrance if needed.'}
+                                                            </p>
+                                                        )}
+                                                        <ShowroomMap
+                                                            position={draftLocation}
+                                                            focusPosition={addressMatch?.position}
+                                                            onPick={handlePickLocation}
+                                                        />
+                                                        <p className="register__showroom-map-hint">Click or tap the map to place the pin at your showroom.</p>
+                                                        <div className="register__showroom-map-actions">
+                                                            <button
+                                                                type="button"
+                                                                className="register__showroom-map-button register__showroom-map-button--primary"
+                                                                onClick={handleConfirmPin}
+                                                                disabled={!draftLocation || isSearchingAddress}>
+                                                                Confirm pin
+                                                            </button>
+                                                            <button type="button" className="register__showroom-map-button" onClick={handleCloseMap}>Cancel</button>
+                                                        </div>
+                                                    </>
+                                                ) : (
+                                                    <div className="register__showroom-map-actions">
+                                                        <button type="button" className="register__showroom-map-button" onClick={handleOpenMap}>
+                                                            {formData.showroomLocation ? 'Edit pin on map' : 'Set pin on map'}
+                                                        </button>
+                                                        {formData.showroomLocation && (
+                                                            <button type="button" className="register__showroom-map-button" onClick={handleRemovePin}>Remove pin</button>
+                                                        )}
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <div className="register__showroom-visibility">
+                                                <label
+                                                    className="register__showroom-checkbox"
+                                                    htmlFor="show-public-address">
+                                                    <input
+                                                        id="show-public-address"
+                                                        name="showPublicAddress"
+                                                        type="checkbox"
+                                                        checked={formData.showPublicAddress ?? false}
+                                                        onChange={handleShowroomChange}
+                                                        aria-describedby="show-public-address-hint"
+                                                    />
+                                                    <Check
+                                                        className="register__showroom-check"
+                                                        size={14}
+                                                        strokeWidth={2.8}
+                                                        aria-hidden="true"
+                                                    />
+                                                    <span>Show address in listings</span>
+                                                </label>
+                                                <p className="register__showroom-hint" id="show-public-address-hint">
+                                                    When enabled, this address appears on your listings.
+                                                </p>
+                                            </div>
+                                        </section>
                                     </>
                                 )}
-                                <div className="register__field register__field--full">
+                                <div className="register__field register__field--full register__field--email">
                                     <label htmlFor="email" className="register__label">
                                         Email address *
                                     </label>
@@ -375,7 +630,24 @@ function Register() {
                                         required
                                     />
                                 </div>
-                                <div className="register__field register__field--full">
+                                <div className="register__field register__field--full register__field--phone">
+                                    <label htmlFor="phone" className="register__label">
+                                        Phone number *
+                                    </label>
+                                    <input
+                                        id="phone"
+                                        name="phone"
+                                        type="tel"
+                                        className="register__input"
+                                        value={formData.phone}
+                                        onChange={handleChange}
+                                        placeholder="+359(877)xxxxxx"
+                                        autoComplete="tel"
+                                        maxLength={40}
+                                        required
+                                    />
+                                </div>
+                                <div className="register__field register__field--full register__field--password">
                                     <label htmlFor="password" className="register__label">
                                         Password *
                                     </label>
@@ -402,7 +674,7 @@ function Register() {
                                     </div>
                                     <span className="register__hint">Minimum 8 characters</span>
                                 </div>
-                                <div className="register__field register__field--full">
+                                <div className="register__field register__field--full register__field--password">
                                     <label htmlFor="confirmPassword" className="register__label">
                                         Confirm password *
                                     </label>
@@ -414,7 +686,7 @@ function Register() {
                                             className="register__input"
                                             value={formData.confirmPassword}
                                             onChange={handleChange}
-                                            placeholder="Repeat your password"
+                                            placeholder="Repeat password"
                                             autoComplete="new-password"
                                             required
                                         />
@@ -438,10 +710,10 @@ function Register() {
                                     <span className="register__error-text">{error}</span>
                                 </p>
                             )}
-                            <button type="submit" className="register__continue" disabled={isSubmitting}>
+                            <button type="submit" className="register__continue" disabled={isSubmitting || isMapOpen}>
                                 {isSubmitting ? 'Creating account...' : 'Create account'}
                             </button>
-                            <button type="button" className="register__back" onClick={() => setStep(1)}>
+                            <button type="button" className="register__back" onClick={handleBack}>
                                 <ArrowLeft size={17} aria-hidden="true" />
                                 <span>Back</span>
                             </button>

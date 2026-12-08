@@ -1,10 +1,11 @@
-//@ts-nocheck
 import { useContext, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Heart, Phone, ZoomIn, MessageCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Heart, Phone, ZoomIn, MessageCircle, MapPin } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
 import useFavorites from '../../hooks/useFavorites';
+import { formatListingPrice } from '../../utils/formatListingPrice.js';
 import CarPhotoViewer from './CarPhotoViewer';
+import ListingShowroomMap from './ListingShowroomMap.jsx';
 import './CarDetailsPage.scss';
 
 function CarDetailsPage() {
@@ -318,7 +319,7 @@ function CarDetailsPage() {
                                     ) : null}
                                     <div className="car-details__price-wrapper">
                                         <p className="car-details__price">
-                                            {listing.price?.toLocaleString('en-US')} {listing.currency}
+                                            {formatListingPrice(listing.price, listing.currency)}
                                         </p>
                                         {listing.isNegotiable ? (
                                             <span className="car-details__negotiable">Negotiable</span>
@@ -335,6 +336,18 @@ function CarDetailsPage() {
                                                 ? 'Dealer / Business'
                                                 : 'Private seller'}
                                         </p>
+                                        {seller?.accountType === 'business' && seller.address && (
+                                            <>
+                                                <address className="car-details__seller-address">
+                                                    <MapPin size={18} aria-hidden="true" />
+                                                    <div>
+                                                        <strong>Showroom address</strong>
+                                                        <span>{[seller.address.street, seller.address.city, seller.address.country].join(', ')}</span>
+                                                    </div>
+                                                </address>
+                                                {seller.location && <ListingShowroomMap position={seller.location} />}
+                                            </>
+                                        )}
                                         <div className="car-details__contacts">
                                             {listing.showPhone && listing.phone ? (
                                                 isPhoneVisible ? (

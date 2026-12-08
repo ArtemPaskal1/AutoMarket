@@ -259,6 +259,24 @@ $background-light: #f8fafc;
         min-width: 0;
     }
 
+    &__showroom {
+        display: grid;
+        grid-column: 1 / -1;
+        gap: 4px;
+        padding: 12px 14px;
+        border: 1px solid $border-color;
+        border-radius: 9px;
+        background: #f8fafc;
+        color: $text-secondary;
+        font-size: 14px;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+
+        p {
+            margin: 0;
+        }
+    }
+
     &__field {
         display: flex;
         flex-direction: column;

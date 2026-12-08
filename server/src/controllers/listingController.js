@@ -9,6 +9,7 @@ import PrivateProfile from '../models/PrivateProfile.js';
 import { isSupportedImage } from '../middleware/uploadListingPhotos.js';
 import { uploadListingImage, deleteListingImages } from '../services/cloudinaryService.js';
 import { parseListingSearch, parseOptionsBrand, InvalidListingSearchError } from '../utils/listingSearch.js';
+import { isValidShowroomLocation } from '../utils/showroomSettings.js';
 
 class InvalidListingError extends Error {}
 
@@ -81,17 +82,6 @@ function validateListing(data) {
         throw new InvalidListingError('Description must contain at least 50 characters.');
     }
 
-    const showPhone = booleanField(data, 'showPhone');
-    const phone = optionalText(data, 'phone', 40);
-
-    if (showPhone && !/^\+?[\d\s()-]{7,40}$/.test(phone)) {
-        throw new InvalidListingError('Please provide a valid phone number.');
-    }
-
-    if (showPhone && !/^\+?\d{7,15}$/.test(phone.replace(/[\s()-]/g, ''))) {
-        throw new InvalidListingError('Phone number must contain 7–15 digits.');
-    }
-
     return {
         brand: requiredText(data, 'brand', 80),
         model: requiredText(data, 'model', 100),
@@ -118,15 +108,41 @@ function validateListing(data) {
         currency,
         isNegotiable: booleanField(data, 'isNegotiable'),
         city: requiredText(data, 'city', 100),
-        phone,
-        showPhone
+        showPhone: booleanField(data, 'showPhone')
     };
 }
 
 function cleanPublicListing(listing) {
     const { phone, ...publicFields } = listing;
+    return publicFields;
+}
 
-    return listing.showPhone && phone ? { ...publicFields, phone } : publicFields;
+function normalizeProfilePhone(phone) {
+    if (typeof phone !== 'string' || phone.length > 40) return '';
+
+    const normalized = phone.replace(/[\s()-]/g, '');
+    return /^\+?\d{7,15}$/.test(normalized) ? normalized : '';
+}
+
+async function resolveListingPhoneVisibility(user, showPhone) {
+    const isDealer = user.accountType === 'business';
+    if (!isDealer && !showPhone) return false;
+
+    const Profile = isDealer ? BusinessProfile : PrivateProfile;
+    const phoneField = isDealer ? 'contactPhone' : 'phone';
+    const profile = await Profile.findOne({ user: user._id }).select(phoneField).lean();
+
+    if (isDealer && !profile) {
+        const conflict = new Error('Business profile was not found.');
+        conflict.status = 409;
+        throw conflict;
+    }
+
+    if (!normalizeProfilePhone(profile?.[phoneField])) {
+        throw new InvalidListingError('Add a valid phone number in My Profile to show it on this listing.');
+    }
+
+    return true;
 }
 
 function getPagination(query) {
@@ -136,7 +152,7 @@ function getPagination(query) {
     return Number.isSafeInteger(page) ? Math.max(1, Math.min(10000, page)) : 1;
 }
 
-async function getPublicSeller(owner) {
+async function getPublicSeller(owner, showPhone) {
     const user = await User.findById(owner).select('accountType').lean();
 
     if (!user) {
@@ -145,29 +161,35 @@ async function getPublicSeller(owner) {
 
     if (user.accountType === 'business') {
         const profile = await BusinessProfile.findOne({ user: owner })
-            .select('companyName showroomAddress legalAddress showPublicAddress')
+            .select('companyName showroomAddress showPublicAddress showroomLocation contactPhone')
             .lean();
 
-        let address = null;
-
-        if (profile?.showPublicAddress) {
-            const showroom = profile.showroomAddress;
-            const hasShowroomAddress = showroom?.country && showroom?.city && showroom?.street;
-            address = hasShowroomAddress ? showroom : profile.legalAddress;
-        }
+        const showroom = profile?.showroomAddress;
+        const address = profile?.showPublicAddress === true &&
+            [showroom?.country, showroom?.city, showroom?.street].every(
+                value => typeof value === 'string' && value.trim()
+            )
+            ? { country: showroom.country, city: showroom.city, street: showroom.street }
+            : null;
+        const location = profile?.showroomLocation;
 
         return {
             accountType: 'business',
             displayName: profile?.companyName || 'Car Dealer',
-            address
+            phone: normalizeProfilePhone(profile?.contactPhone),
+            address,
+            ...(address && isValidShowroomLocation(location) ? { location: { lat: location.lat, lng: location.lng } } : {})
         };
     }
 
-    const profile = await PrivateProfile.findOne({ user: owner }).select('firstName').lean();
+    const profile = await PrivateProfile.findOne({ user: owner })
+        .select(showPhone ? 'firstName phone' : 'firstName')
+        .lean();
 
     return {
         accountType: 'private',
-        displayName: profile?.firstName || 'Private Seller'
+        displayName: profile?.firstName || 'Private Seller',
+        phone: showPhone ? normalizeProfilePhone(profile?.phone) : ''
     };
 }
 
@@ -205,15 +227,11 @@ export async function createListing(req, res) {
             return res.status(401).json({ message: 'User account no longer exists.' });
         }
 
-        if (user.accountType === 'business') {
-            const profileExists = await BusinessProfile.exists({ user: user._id });
-
-            if (!profileExists) {
-                return res.status(409).json({ message: 'Business profile was not found.' });
-            }
-        } else if (user.accountType !== 'private') {
+        if (user.accountType !== 'private' && user.accountType !== 'business') {
             return res.status(403).json({ message: 'Your account cannot publish listings.' });
         }
+
+        data.showPhone = await resolveListingPhoneVisibility(user, data.showPhone);
 
         const listingId = new mongoose.Types.ObjectId();
         const photos = [];
@@ -252,6 +270,10 @@ export async function createListing(req, res) {
 
         if (error instanceof InvalidListingError || error.name === 'ValidationError') {
             return res.status(400).json({ message: error.message });
+        }
+
+        if (error.status === 409) {
+            return res.status(409).json({ message: error.message });
         }
 
         console.error('Publish listing failed:', error);
@@ -359,18 +381,21 @@ export async function getListingById(req, res) {
         const listing = await Listing.findOne({
             _id: req.params.id,
             status: 'active'
-        })
-            .select('+phone')
-            .lean();
+        }).lean();
 
         if (!listing) {
             return res.status(404).json({ message: 'Listing not found.' });
         }
 
-        const seller = await getPublicSeller(listing.owner);
+        const { phone, ...seller } = await getPublicSeller(listing.owner, listing.showPhone === true);
 
+        res.set('Cache-Control', 'no-store');
         return res.json({
-            listing: cleanPublicListing(listing),
+            listing: {
+                ...cleanPublicListing(listing),
+                showPhone: Boolean(phone),
+                ...(phone ? { phone } : {})
+            },
             seller
         });
     } catch (error) {
@@ -558,7 +583,7 @@ export async function updateListing(req, res) {
         const listing = await Listing.findOne({
             _id: req.params.id,
             owner: req.auth.userId
-        }).select('+phone');
+        });
 
         if (!listing) {
             return res.status(404).json({ message: 'Listing not found.' });
@@ -569,6 +594,13 @@ export async function updateListing(req, res) {
                 message: 'This listing has changed since you opened it. Reload before saving.'
             });
         }
+
+        const user = await User.findById(req.auth.userId).select('accountType');
+        if (!user) {
+            return res.status(401).json({ message: 'User account no longer exists.' });
+        }
+
+        data.showPhone = await resolveListingPhoneVisibility(user, data.showPhone);
 
         const oldPhotos = new Map(listing.photos.map((photo) => [photo.publicId, photo]));
         const usedExisting = new Set();

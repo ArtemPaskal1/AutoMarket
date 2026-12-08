@@ -2,9 +2,13 @@
 import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Heart, Gauge, Fuel, Settings2, MapPin, Camera } from 'lucide-react';
+import { formatListingPrice } from '../../utils/formatListingPrice.js';
+
 import useFavorites from '../../hooks/useFavorites';
+
 import './CatalogCarCard.scss';
-function CatalogCarCard({ car }) {
+
+function CatalogCarCard({ car, isGridView = false }) {
     const { favoriteIds, toggleFavorite, isFavoritesDisabled, favoritesError } = useFavorites();
     const [hasFavoriteError, setHasFavoriteError] = useState(false);
 
@@ -16,7 +20,6 @@ function CatalogCarCard({ car }) {
 
     const isFavorite = favoriteIds.includes(car._id);
 
-    const formattedPrice = new Intl.NumberFormat('en-US').format(car.price);
     const formattedMileage = new Intl.NumberFormat('en-US').format(car.mileage);
 
     async function handleToggleFavorite() {
@@ -29,7 +32,7 @@ function CatalogCarCard({ car }) {
     }
 
     return (
-        <article className="catalog-car-card">
+        <article className={isGridView ? 'catalog-car-card catalog-car-card--grid' : 'catalog-car-card'}>
             <div className="catalog-car-card__media">
                 <NavLink to={`/listings/${car._id}`} className="catalog-car-card__image-link">
                     <img
@@ -74,10 +77,7 @@ function CatalogCarCard({ car }) {
                     </p>
                 ) : null}
 
-                <p className="catalog-car-card__price">
-                    {car.currency === 'EUR' ? '€' : '$'}
-                    {formattedPrice}
-                </p>
+                <p className="catalog-car-card__price">{formatListingPrice(car.price, car.currency)}</p>
 
                 <div className="catalog-car-card__specs">
                     <span className="catalog-car-card__spec">

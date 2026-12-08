@@ -4,6 +4,8 @@ $muted: #64748b;
 $border: #e2e8f0;
 
 .catalog-car-card {
+    $card: &;
+
     display: grid;
     grid-template-columns: minmax(230px, 34%) minmax(0, 1fr);
     min-width: 0;
@@ -209,6 +211,70 @@ $border: #e2e8f0;
 
     &__location {
         margin-top: auto;
+    }
+
+    &--grid {
+        position: relative;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+
+        #{$card}__media {
+            min-height: 0;
+            aspect-ratio: 16 / 9;
+        }
+
+        #{$card}__body {
+            gap: 10px;
+            padding: 16px;
+        }
+
+        #{$card}__heading {
+            font-size: 17px;
+            line-height: 1.4;
+        }
+
+        #{$card}__favorite {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 36px;
+            height: 36px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+
+            &[aria-pressed='false']:not(:hover) {
+                color: #475569;
+            }
+
+            svg {
+                width: 19px;
+                height: 19px;
+            }
+        }
+
+        #{$card}__price {
+            font-size: 25px;
+        }
+
+        #{$card}__specs {
+            gap: 7px 12px;
+        }
+
+        #{$card}__spec,
+        #{$card}__location {
+            gap: 5px;
+            font-size: 12px;
+
+            svg {
+                width: 15px;
+                height: 15px;
+            }
+        }
+
+        #{$card}__location {
+            align-self: stretch;
+            padding-top: 9px;
+            border-top: 1px solid #f1f5f9;
+        }
     }
 
     @container (max-width: 580px) {

@@ -159,6 +159,169 @@
         line-height: 1.6;
     }
 
+    &__showroom {
+        display: grid;
+        grid-column: 1 / -1;
+        min-width: 0;
+        gap: 12px;
+        padding: 18px;
+        border: 1px solid #dce3ef;
+        border-radius: 12px;
+        background: #f8fafc;
+
+        .my-profile__hint {
+            padding-inline-start: 41px;
+        }
+    }
+
+    &__showroom-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    &__showroom-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.5fr);
+        gap: 12px;
+    }
+
+    &__map-editor {
+        display: grid;
+        min-width: 0;
+        gap: 10px;
+    }
+
+    &__map-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    &__map-button {
+        min-height: 42px;
+        padding: 8px 14px;
+        border: 1px solid #bfdbfe;
+        border-radius: 9px;
+        background: #fff;
+        color: #1d4ed8;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+
+        &:hover:not(:disabled) {
+            background: #eff6ff;
+        }
+
+        &:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+        }
+
+        &:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        &--primary {
+            border-color: #2563eb;
+            background: #2563eb;
+            color: #fff;
+
+            &:hover:not(:disabled) {
+                background: #1d4ed8;
+            }
+        }
+    }
+
+    &__map-message {
+        margin: 0;
+        color: #475569;
+        font-size: 13px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+
+        &--error {
+            color: #b91c1c;
+        }
+    }
+
+    &__showroom-checkbox {
+        display: grid;
+        grid-template-columns: 20px minmax(0, 1fr);
+        align-items: center;
+        gap: 10px;
+        min-height: 42px;
+        padding: 8px 10px;
+        border: 1px solid #dce3ef;
+        border-radius: 9px;
+        background: #fff;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.4;
+        cursor: pointer;
+
+        &:hover,
+        &:has(input:checked) {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+        }
+
+        input,
+        .my-profile__showroom-check {
+            grid-area: 1 / 1;
+        }
+
+        span {
+            grid-area: 1 / 2;
+        }
+
+        input {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            margin: 0;
+            border: 1.5px solid #94a3b8;
+            border-radius: 6px;
+            background: #fff;
+            cursor: pointer;
+
+            &:checked {
+                border-color: #2563eb;
+                background: #2563eb;
+            }
+
+            &:checked + .my-profile__showroom-check {
+                opacity: 1;
+            }
+
+            &:focus-visible {
+                outline: 2px solid #2563eb;
+                outline-offset: 3px;
+            }
+        }
+    }
+
+    &__showroom-check {
+        justify-self: center;
+        color: #fff;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    @media (forced-colors: active) {
+        &__showroom-checkbox input {
+            appearance: auto;
+        }
+
+        &__showroom-check {
+            display: none;
+        }
+    }
+
     &__form-actions {
         display: flex;
         flex-direction: column;
@@ -319,6 +482,18 @@
         &__fields {
             grid-template-columns: minmax(0, 1fr);
             gap: 20px;
+        }
+
+        &__showroom {
+            padding: 14px;
+        }
+
+        &__showroom-fields {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        &__map-button {
+            flex: 1 1 auto;
         }
 
         &__form {

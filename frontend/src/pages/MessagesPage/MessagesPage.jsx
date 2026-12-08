@@ -4,6 +4,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams, useNavigate, NavLink } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, CarFront, MessageCircle, Send, X } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
+import { formatListingPrice } from '../../utils/formatListingPrice.js';
 import './MessagesPage.scss';
 
 function mergeMessages(previous, incoming) {
@@ -664,11 +665,7 @@ function MessagesPage({ setUnread }) {
                                                                             </p>
                                                                         )}
                                                                         <p className="messages__listing-price">
-                                                                            {new Intl.NumberFormat('en-IE', {
-                                                                                style: 'currency',
-                                                                                currency: message.listing.currency,
-                                                                                maximumFractionDigits: 0
-                                                                            }).format(message.listing.price)}
+                                                                            {formatListingPrice(message.listing.price, message.listing.currency)}
                                                                         </p>
                                                                         {!message.listing.isAvailable ? (
                                                                             <span className="messages__listing-status">
@@ -738,11 +735,7 @@ function MessagesPage({ setUnread }) {
                                                             {attachedListing.year}
                                                         </p>
                                                         <p className="messages__attachment-price">
-                                                            {new Intl.NumberFormat('en-IE', {
-                                                                style: 'currency',
-                                                                currency: attachedListing.currency,
-                                                                maximumFractionDigits: 0
-                                                            }).format(attachedListing.price)}
+                                                            {formatListingPrice(attachedListing.price, attachedListing.currency)}
                                                         </p>
                                                     </div>
                                                     <button

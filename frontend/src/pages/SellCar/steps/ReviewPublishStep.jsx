@@ -1,6 +1,7 @@
 //@ts-nocheck
 import { useState, useEffect } from 'react';
-function ReviewPublishStep({ formData, isEditing = false }) {
+import { formatListingPrice } from '../../../utils/formatListingPrice.js';
+function ReviewPublishStep({ formData, isEditing = false, isDealer, profilePhone }) {
     const [previews, setPreviews] = useState([]);
 
     const vehicleDetails = [
@@ -48,7 +49,9 @@ function ReviewPublishStep({ formData, isEditing = false }) {
         <section className="review-publish">
             <h2 className="review-publish__title">{isEditing ? 'Review & Save' : 'Review & Publish'}</h2>
             <p className="review-publish__description">
-                {isEditing ? 'Review your changes before saving the listing.' : 'Review your listing details before publishing your vehicle.'}
+                {isEditing
+                    ? 'Review your changes before saving the listing.'
+                    : 'Review your listing details before publishing your vehicle.'}
             </p>
 
             <div className="review-publish__overview">
@@ -73,8 +76,7 @@ function ReviewPublishStep({ formData, isEditing = false }) {
                     </h3>
                     <p>{formData.city}</p>
                     <p className="review-publish__price">
-                        {formData.currency === 'EUR' ? '€' : '$'}
-                        {Number(formData.price).toLocaleString('en-US')}
+                        {formatListingPrice(Number(formData.price), formData.currency)}
                     </p>
                     {formData.isNegotiable && <p className="review-publish__negotiable">Negotiable</p>}
                 </div>
@@ -118,7 +120,7 @@ function ReviewPublishStep({ formData, isEditing = false }) {
                     <section className="review-publish__contact">
                         <h3>Seller Contact</h3>
                         <p>{formData.city}</p>
-                        <p>{formData.showPhone ? formData.phone : 'Phone number hidden'}</p>
+                        <p>{isDealer || formData.showPhone ? profilePhone : 'Phone number hidden'}</p>
                     </section>
                 </aside>
             </div>

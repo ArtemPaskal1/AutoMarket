@@ -1,7 +1,7 @@
 //@ts-nocheck
-
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AuthContext } from '../../context/AuthContext';
 
 import VehicleDetailsStep from './steps/VehicleDetailsStep';
 import SellCarProgress from './components/SellCarProgress';
@@ -39,7 +39,6 @@ const EMPTY_FORM = {
     currency: 'EUR',
     isNegotiable: false,
     city: '',
-    phone: '',
     showPhone: false
 };
 
@@ -47,6 +46,14 @@ function SellCarPage() {
     const navigate = useNavigate();
     const { id: editListingId } = useParams();
     const isEditing = Boolean(editListingId);
+    const { user, isLoading: isAuthLoading } = useContext(AuthContext);
+    const userId = user?.id;
+    const isDealer = user?.accountType === 'business';
+    const [sellerContact, setSellerContact] = useState(null);
+    const currentContact = sellerContact?.userId === userId ? sellerContact : null;
+    const profilePhone = currentContact?.phone ?? '';
+    const contactLoadError = currentContact?.loadError ?? '';
+    const isLoadingContact = isAuthLoading || Boolean(userId && !currentContact);
     const [formData, setFormData] = useState(EMPTY_FORM);
     const [isLoadingListing, setIsLoadingListing] = useState(isEditing);
     const [loadError, setLoadError] = useState('');
@@ -109,6 +116,53 @@ function SellCarPage() {
         loadListing();
         return () => controller.abort();
     }, [editListingId, isEditing]);
+
+    useEffect(() => {
+        if (!userId) return;
+
+        let active = true;
+
+        async function loadSellerContact() {
+            try {
+                const response = await fetch('/api/auth/me', { credentials: 'include' });
+                if (!response.ok) throw new Error();
+
+                const data = await response.json();
+                if (!active) return;
+                if (data.user?.id !== userId) throw new Error();
+
+                const profile = data.profile;
+                const rawPhone = isDealer ? (profile?.contactPhone ?? '') : (profile?.phone ?? '');
+                const normalizedPhone = rawPhone.replace(/[\s()-]/g, '');
+                const phone = rawPhone.length <= 40 && /^\+?\d{7,15}$/.test(normalizedPhone) ? normalizedPhone : '';
+                const showroom = isDealer ? profile?.showroomAddress : null;
+                const publicAddress =
+                    profile?.showPublicAddress === true && showroom?.street && showroom.city && showroom.country
+                        ? [showroom.street, showroom.city, showroom.country].join(', ')
+                        : '';
+
+                if (!isEditing && showroom?.city) {
+                    setFormData((prev) => (prev.city ? prev : { ...prev, city: showroom.city }));
+                }
+
+                setSellerContact({ userId, phone, publicAddress, loadError: '' });
+            } catch {
+                if (active) {
+                    setSellerContact({
+                        userId,
+                        phone: '',
+                        publicAddress: '',
+                        loadError: 'Could not load your profile phone number. Reload the page and try again.'
+                    });
+                }
+            }
+        }
+
+        loadSellerContact();
+        return () => {
+            active = false;
+        };
+    }, [userId, isDealer, isEditing]);
 
     useEffect(() => {
         if (!publishedListingId || !isEditing) return;
@@ -214,8 +268,8 @@ function SellCarPage() {
             newErrors.city = 'Please enter a city.';
         }
 
-        if (formData.showPhone && !formData.phone.trim()) {
-            newErrors.phone = 'Please enter your phone number.';
+        if ((isDealer || formData.showPhone) && !profilePhone) {
+            newErrors.phone = contactLoadError || 'Add a valid phone number in My Profile.';
         }
 
         setErrors(newErrors);
@@ -272,7 +326,8 @@ function SellCarPage() {
         setPublishError('');
         setIsPublishing(true);
 
-        const { photos, ...listingDetails } = formData;
+        const { photos, ...details } = formData;
+        const listingDetails = { ...details, showPhone: isDealer || details.showPhone };
         const payload = new FormData();
 
         if (isEditing) {
@@ -335,9 +390,9 @@ function SellCarPage() {
                     : 'Create a detailed listing and reach thousands of buyers.'}
             </p>
 
-            {isLoadingListing ? (
+            {isLoadingListing || isLoadingContact ? (
                 <p className="sell-car__description" role="status">
-                    Loading listing...
+                    {isLoadingContact ? 'Loading contact details...' : 'Loading listing...'}
                 </p>
             ) : loadError ? (
                 <p className="sell-car__publish-error" role="alert">
@@ -381,9 +436,22 @@ function SellCarPage() {
                     ) : currentStep === 3 ? (
                         <PhotosDescriptionStep formData={formData} setFormData={setFormData} errors={errors} />
                     ) : currentStep === 4 ? (
-                        <PriceContactStep formData={formData} setFormData={setFormData} errors={errors} />
+                        <PriceContactStep
+                            formData={formData}
+                            setFormData={setFormData}
+                            errors={errors}
+                            isDealer={isDealer}
+                            profilePhone={profilePhone}
+                            contactLoadError={contactLoadError}
+                            showroomAddress={currentContact?.publicAddress}
+                        />
                     ) : (
-                        <ReviewPublishStep formData={formData} isEditing={isEditing} />
+                        <ReviewPublishStep
+                            formData={formData}
+                            isEditing={isEditing}
+                            isDealer={isDealer}
+                            profilePhone={profilePhone}
+                        />
                     )}
 
                     {publishError && (

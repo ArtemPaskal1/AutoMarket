@@ -3,6 +3,7 @@
 import { Pencil, CheckCircle2, Trash2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import { formatListingPrice } from '../../utils/formatListingPrice.js';
 import './MyListingsPage.scss';
 
 const API_URL = '/api/listings';
@@ -243,8 +244,7 @@ function MyListingsPage() {
 
                                             <div className="my-listings__item-pricing">
                                                 <p className="my-listings__item-price">
-                                                    {listing.currency === 'EUR' ? '€' : '$'}
-                                                    {listing.price.toLocaleString('en-US')}
+                                                    {formatListingPrice(listing.price, listing.currency)}
                                                 </p>
                                                 {listing.isNegotiable && (
                                                     <span className="my-listings__item-negotiable">Negotiable</span>

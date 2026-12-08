@@ -1,15 +1,26 @@
 //@ts-nocheck
-import './MyProfilePage.scss';
 import { useEffect, useState } from 'react';
+import { Check } from 'lucide-react';
+
+import ShowroomMap from '../../components/ShowroomMap/ShowroomMap.jsx';
+import useShowroomAddressSearch from '../../hooks/useShowroomAddressSearch.js';
+import './MyProfilePage.scss';
 
 function MyProfilePage() {
     const [user, setUser] = useState(null);
     const [formData, setFormData] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState(''); // Ошибка загрузки профиля
-    const [saveError, setSaveError] = useState(''); // Отдельная ошибка сохранения
+    const [error, setError] = useState('');
+    const [saveError, setSaveError] = useState('');
     const [isSaving, setIsSaving] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
+    const [isMapOpen, setIsMapOpen] = useState(false);
+    const [draftLocation, setDraftLocation] = useState(null);
+    const {
+        addressMatch, addressSearchError, isSearchingAddress, isLookingUpPin, hasShowroomAddress,
+        pinAddress, updatePinAddress, handleFindAddress, handleFindPinAddress, resetAddressSearch
+    } = useShowroomAddressSearch(formData?.showroomAddress, setDraftLocation);
+    const showroomAddress = pinAddress ?? formData?.showroomAddress;
 
     useEffect(() => {
         setIsLoading(true);
@@ -42,7 +53,6 @@ function MyProfilePage() {
     function handleChange(event) {
         const { name, value } = event.target;
 
-        // Сбрасываем статус успешного сохранения при изменении полей
         setIsSuccess(false);
 
         setFormData((prev) => ({
@@ -51,8 +61,88 @@ function MyProfilePage() {
         }));
     }
 
+    function handleLegalAddressChange(event) {
+        const { name, value } = event.target;
+
+        setIsSuccess(false);
+
+        setFormData((prev) => ({
+            ...prev,
+            legalAddress: {
+                ...prev.legalAddress,
+                [name]: value
+            }
+        }));
+    }
+
+    function handleShowroomChange(event) {
+        const { name, value, checked, type } = event.target;
+
+        setIsSuccess(false);
+
+        if (type === 'checkbox') {
+            setFormData((prev) => ({ ...prev, showPublicAddress: checked }));
+            return;
+        }
+
+        if (pinAddress) {
+            updatePinAddress(name, value);
+            return;
+        }
+
+        const addressChanged = (formData.showroomAddress?.[name] ?? '').trim() !== value.trim();
+
+        if (addressChanged) {
+            resetAddressSearch();
+            setDraftLocation(null);
+        }
+
+        setFormData((prev) => ({
+            ...prev,
+            showroomAddress: { ...prev.showroomAddress, [name]: value },
+            showroomLocation: addressChanged ? null : prev.showroomLocation
+        }));
+    }
+
+    function handleOpenMap() {
+        resetAddressSearch();
+        setDraftLocation(formData.showroomLocation ?? null);
+        setIsMapOpen(true);
+    }
+
+    function handleCloseMap() {
+        resetAddressSearch();
+        setDraftLocation(null);
+        setIsMapOpen(false);
+    }
+
+    function handlePickLocation(location) {
+        setDraftLocation(location);
+        handleFindPinAddress(location);
+    }
+
+    function handleConfirmPin() {
+        if (!draftLocation || isSearchingAddress) return;
+
+        setFormData((prev) => ({
+            ...prev,
+            showroomAddress: pinAddress ?? prev.showroomAddress,
+            showroomLocation: draftLocation
+        }));
+        setIsSuccess(false);
+        handleCloseMap();
+    }
+
+    function handleRemovePin() {
+        setFormData((prev) => ({ ...prev, showroomLocation: null }));
+        setIsSuccess(false);
+        handleCloseMap();
+    }
+
     async function handleSubmit(event) {
         event.preventDefault();
+        if (isMapOpen || isSaving) return;
+
         setIsSaving(true);
         setSaveError('');
         setIsSuccess(false);
@@ -68,7 +158,12 @@ function MyProfilePage() {
             } else if (user.accountType === 'business') {
                 payload = {
                     companyName: formData.companyName,
-                    contactPhone: formData.contactPhone
+                    contactPhone: formData.contactPhone,
+                    registrationNumber: formData.registrationNumber,
+                    legalAddress: formData.legalAddress,
+                    showroomAddress: formData.showroomAddress ?? { country: '', city: '', street: '' },
+                    showPublicAddress: formData.showPublicAddress ?? false,
+                    showroomLocation: formData.showroomLocation ?? null
                 };
             }
 
@@ -252,6 +347,222 @@ function MyProfilePage() {
                                                 Include your country code, for example +359.
                                             </p>
                                         </div>
+
+                                        <div className="my-profile__field my-profile__field--full">
+                                            <label className="my-profile__label" htmlFor="profile-registration-number">
+                                                Registration Number
+                                            </label>
+                                            <input
+                                                className="my-profile__input"
+                                                id="profile-registration-number"
+                                                name="registrationNumber"
+                                                type="text"
+                                                value={formData.registrationNumber || ''}
+                                                onChange={handleChange}
+                                                placeholder="Enter your business registration number"
+                                                maxLength={50}
+                                            />
+                                            <label className="my-profile__label" htmlFor="profile-legal-country">
+                                                Country
+                                            </label>
+                                            <input
+                                                className="my-profile__input"
+                                                id="profile-legal-country"
+                                                name="country"
+                                                type="text"
+                                                value={formData.legalAddress?.country ?? ''}
+                                                onChange={handleLegalAddressChange}
+                                                maxLength={100}
+                                            />
+                                            <label className="my-profile__label" htmlFor="profile-legal-city">
+                                                City
+                                            </label>
+                                            <input
+                                                className="my-profile__input"
+                                                id="profile-legal-city"
+                                                name="city"
+                                                type="text"
+                                                value={formData.legalAddress?.city ?? ''}
+                                                onChange={handleLegalAddressChange}
+                                                maxLength={100}
+                                            />
+                                            <label className="my-profile__label" htmlFor="profile-legal-street">
+                                                Street
+                                            </label>
+                                            <input
+                                                className="my-profile__input"
+                                                id="profile-legal-street"
+                                                name="street"
+                                                type="text"
+                                                value={formData.legalAddress?.street ?? ''}
+                                                onChange={handleLegalAddressChange}
+                                                maxLength={200}
+                                            />
+                                            <p className="my-profile__hint">
+                                                Use the registration number and legal address from your company’s
+                                                official records.
+                                            </p>
+                                        </div>
+
+                                        <section
+                                            className="my-profile__showroom"
+                                            aria-labelledby="profile-showroom-title">
+                                            <h3 className="my-profile__showroom-title" id="profile-showroom-title">
+                                                Showroom address
+                                            </h3>
+                                            <div className="my-profile__showroom-fields">
+                                                <div className="my-profile__field">
+                                                    <label
+                                                        className="my-profile__label"
+                                                        htmlFor="profile-showroom-country">
+                                                        Country
+                                                    </label>
+                                                    <input
+                                                        className="my-profile__input"
+                                                        id="profile-showroom-country"
+                                                        name="country"
+                                                        type="text"
+                                                        value={showroomAddress?.country ?? ''}
+                                                        onChange={handleShowroomChange}
+                                                        autoComplete="section-showroom country-name"
+                                                        maxLength={100}
+                                                        required={formData.showPublicAddress === true}
+                                                    />
+                                                </div>
+                                                <div className="my-profile__field">
+                                                    <label
+                                                        className="my-profile__label"
+                                                        htmlFor="profile-showroom-city">
+                                                        City
+                                                    </label>
+                                                    <input
+                                                        className="my-profile__input"
+                                                        id="profile-showroom-city"
+                                                        name="city"
+                                                        type="text"
+                                                        value={showroomAddress?.city ?? ''}
+                                                        onChange={handleShowroomChange}
+                                                        autoComplete="section-showroom address-level2"
+                                                        maxLength={100}
+                                                        required={formData.showPublicAddress === true}
+                                                    />
+                                                </div>
+                                                <div className="my-profile__field">
+                                                    <label
+                                                        className="my-profile__label"
+                                                        htmlFor="profile-showroom-street">
+                                                        Street
+                                                    </label>
+                                                    <input
+                                                        className="my-profile__input"
+                                                        id="profile-showroom-street"
+                                                        name="street"
+                                                        type="text"
+                                                        value={showroomAddress?.street ?? ''}
+                                                        onChange={handleShowroomChange}
+                                                        autoComplete="section-showroom street-address"
+                                                        maxLength={200}
+                                                        required={formData.showPublicAddress === true}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="my-profile__map-actions">
+                                                <button
+                                                    type="button"
+                                                    className="my-profile__map-button"
+                                                    onClick={handleOpenMap}
+                                                    aria-expanded={isMapOpen}
+                                                    disabled={isMapOpen || isSaving}>
+                                                    {formData.showroomLocation ? 'Edit pin on map' : 'Set pin on map'}
+                                                </button>
+                                                {formData.showroomLocation && !isMapOpen && (
+                                                    <button
+                                                        type="button"
+                                                        className="my-profile__map-button"
+                                                        onClick={handleRemovePin}
+                                                        disabled={isSaving}>
+                                                        Remove pin
+                                                    </button>
+                                                )}
+                                            </div>
+
+                                            {isMapOpen && (
+                                                <div className="my-profile__map-editor">
+                                                    <div className="my-profile__map-actions">
+                                                        <button
+                                                            type="button"
+                                                            className="my-profile__map-button"
+                                                            onClick={handleFindAddress}
+                                                            disabled={isSearchingAddress || !hasShowroomAddress}>
+                                                            {isLookingUpPin ? 'Looking up pin...' : isSearchingAddress ? 'Finding address...' : 'Find showroom address'}
+                                                        </button>
+                                                    </div>
+                                                    {!hasShowroomAddress && (
+                                                        <p className="my-profile__map-message">
+                                                            Enter the street and number, city and country to search.
+                                                        </p>
+                                                    )}
+                                                    {addressSearchError && (
+                                                        <p className="my-profile__map-message my-profile__map-message--error" role="status">
+                                                            {addressSearchError}
+                                                        </p>
+                                                    )}
+                                                    {addressMatch && (
+                                                        <p className="my-profile__map-message" role="status">
+                                                            {addressMatch.label && <strong>{addressMatch.label}. </strong>}
+                                                            {addressMatch.hasHouseNumber
+                                                                ? 'Check the suggested pin before confirming.'
+                                                                : 'Approximate match. Move the pin to the showroom entrance if needed.'}
+                                                        </p>
+                                                    )}
+                                                    <ShowroomMap
+                                                        position={draftLocation}
+                                                        focusPosition={addressMatch?.position}
+                                                        onPick={handlePickLocation}
+                                                    />
+                                                    <p className="my-profile__map-message">
+                                                        Click or tap the map to place or move the pin.
+                                                    </p>
+                                                    <div className="my-profile__map-actions">
+                                                        <button
+                                                            type="button"
+                                                            className="my-profile__map-button my-profile__map-button--primary"
+                                                            onClick={handleConfirmPin}
+                                                            disabled={!draftLocation || isSearchingAddress}>
+                                                            Confirm pin
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="my-profile__map-button"
+                                                            onClick={handleCloseMap}>
+                                                            Cancel
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            )}
+                                            <label
+                                                className="my-profile__showroom-checkbox"
+                                                htmlFor="profile-show-public-address">
+                                                <input
+                                                    id="profile-show-public-address"
+                                                    name="showPublicAddress"
+                                                    type="checkbox"
+                                                    checked={formData.showPublicAddress ?? false}
+                                                    onChange={handleShowroomChange}
+                                                    aria-describedby="profile-showroom-hint"
+                                                />
+                                                <Check
+                                                    className="my-profile__showroom-check"
+                                                    size={14}
+                                                    strokeWidth={2.8}
+                                                    aria-hidden="true"
+                                                />
+                                                <span>Show address in listings</span>
+                                            </label>
+                                            <p className="my-profile__hint" id="profile-showroom-hint">
+                                                When enabled, the showroom address and any saved pin appear on your listings.
+                                            </p>
+                                        </section>
                                     </div>
                                 )}
 
@@ -266,7 +577,7 @@ function MyProfilePage() {
                                             Profile successfully updated!
                                         </p>
                                     )}
-                                    <button type="submit" className="my-profile__submit-btn" disabled={isSaving}>
+                                    <button type="submit" className="my-profile__submit-btn" disabled={isSaving || isMapOpen}>
                                         {isSaving ? 'Saving...' : 'Save changes'}
                                     </button>
                                 </div>

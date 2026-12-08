@@ -1,8 +1,11 @@
 //@ts-nocheck
 import { NavLink } from 'react-router-dom';
 import { Heart } from 'lucide-react';
-import './CarCard.scss';
+import { formatListingPrice } from '../../utils/formatListingPrice.js';
+
 import useFavorites from '../../hooks/useFavorites';
+
+import './CarCard.scss';
 
 function CarCard({ car }) {
     const { favoriteIds, toggleFavorite } = useFavorites();
@@ -40,7 +43,7 @@ function CarCard({ car }) {
                     </h3>
                 </NavLink>
 
-                <p className="car-card__price">€{car.price.toLocaleString('en-US')}</p>
+                <p className="car-card__price">{formatListingPrice(car.price, car.currency ?? 'EUR')}</p>
 
                 <div className="car-card__specs">
                     <span className="car-card__spec">{car.year}</span>

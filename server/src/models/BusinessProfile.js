@@ -1,5 +1,10 @@
 import mongoose from "mongoose";
 
+const showroomLocationSchema = new mongoose.Schema({
+    lat: { type: Number, required: true, min: -90, max: 90 },
+    lng: { type: Number, required: true, min: -180, max: 180 }
+}, { _id: false });
+
 const businessProfileSchema = new mongoose.Schema({
     user: {
         type: mongoose.Schema.Types.ObjectId,
@@ -46,6 +51,11 @@ const businessProfileSchema = new mongoose.Schema({
         street: String
     },
 
+    showroomLocation: {
+        type: showroomLocationSchema,
+        default: null
+    },
+
     showPublicAddress: {
         type: Boolean,
         default: false
@@ -63,7 +73,8 @@ const businessProfileSchema = new mongoose.Schema({
         default: "pending"
     }
 }, {
-    timestamps: true
+    timestamps: true,
+    optimisticConcurrency: ["showroomAddress", "showPublicAddress", "showroomLocation"]
 });
 
 const BusinessProfile = mongoose.model("BusinessProfile", businessProfileSchema);

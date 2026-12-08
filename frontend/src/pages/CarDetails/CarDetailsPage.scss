@@ -1,3 +1,7 @@
+:root:has(.car-details__map-dialog[open]) {
+    overflow: hidden;
+}
+
 .car-details {
     --details-blue: #2563eb;
     --details-text: #14213a;
@@ -479,8 +483,8 @@
         margin-top: 18px;
     }
 
-    &__phone-button,
-    &__phone-link {
+    &__contacts .car-details__phone-button,
+    &__contacts .car-details__phone-link {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -556,6 +560,134 @@
         font-weight: 700;
         line-height: 1.5;
         overflow-wrap: anywhere;
+    }
+
+    &__seller-map {
+        position: relative;
+        margin-top: 12px;
+
+        > .showroom-map {
+            height: 210px;
+        }
+    }
+
+    &__map-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        gap: 8px;
+        padding: 8px 10px;
+        border: 1px solid var(--details-border);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--details-text);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.2;
+        cursor: pointer;
+
+        &:hover {
+            background: #f1f5f9;
+        }
+
+        &:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+        }
+
+        &--expand {
+            position: absolute;
+            z-index: 1;
+            inset-block-start: 10px;
+            inset-inline-end: 10px;
+        }
+    }
+
+    &__map-dialog {
+        box-sizing: border-box;
+        width: min(1080px, calc(100% - 48px));
+        height: min(760px, calc(100dvh - 48px));
+        max-width: none;
+        max-height: none;
+        margin: auto;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid var(--details-border);
+        border-radius: 16px;
+        background: #fff;
+        color: var(--details-text);
+
+        &::backdrop {
+            background: rgb(15 23 42 / 65%);
+        }
+
+        .showroom-map {
+            height: 100%;
+            border-radius: 0;
+        }
+
+        @media (max-width: 600px) {
+            width: 100%;
+            height: 100dvh;
+            border: 0;
+            border-radius: 0;
+        }
+    }
+
+    &__map-dialog-content {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        height: 100%;
+    }
+
+    &__map-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--details-border);
+    }
+
+    &__map-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    &__seller-address {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 14px 0 0;
+        padding: 12px 14px;
+        border: 1px solid var(--details-border);
+        border-radius: 9px;
+        background: #f8fafc;
+        color: var(--details-text);
+        font-size: 13px;
+        font-style: normal;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+
+        svg {
+            flex-shrink: 0;
+            color: #2563eb;
+        }
+
+        strong,
+        span {
+            display: block;
+        }
+
+        span {
+            margin-top: 2px;
+            color: var(--details-muted);
+        }
     }
 
     &__seller-type {

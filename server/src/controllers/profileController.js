@@ -1,7 +1,7 @@
-//@ts-nocheck
 import User from "../models/User.js";
 import PrivateProfile from "../models/PrivateProfile.js";
 import BusinessProfile from "../models/BusinessProfile.js";
+import { readShowroomSettings } from "../utils/showroomSettings.js";
 
 const isObject = (value) => {
     return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -41,13 +41,18 @@ export async function updateMyProfile(req, res) {
 
         const allowedFields = user.accountType === "private"
             ? ["firstName", "lastName", "phone"]
-            : ["companyName", "contactPhone"];
+            : [
+                "companyName", "contactPhone", "registrationNumber", "legalAddress",
+                "showroomAddress", "showPublicAddress", "showroomLocation"
+            ];
 
         if (Object.keys(req.body).some((field) => !allowedFields.includes(field))) {
             return res.status(400).json({
                 message: "The request contains fields that cannot be changed here"
             });
         }
+
+        const { registrationNumber, legalAddress } = req.body;
 
         if (user.accountType === "private") {
             if (req.body.firstName !== undefined && !isValidText(req.body.firstName, 80)) {
@@ -65,6 +70,24 @@ export async function updateMyProfile(req, res) {
             if (req.body.companyName !== undefined && !isValidText(req.body.companyName, 150)) {
                 return res.status(400).json({
                     message: "Company name must contain between 1 and 150 characters"
+                });
+            }
+
+            if (registrationNumber !== undefined && !isValidText(registrationNumber, 50)) {
+                return res.status(400).json({
+                    message: "Registration number must contain between 1 and 50 characters"
+                });
+            }
+
+            if (
+                legalAddress !== undefined &&
+                (!isObject(legalAddress) ||
+                    !isValidText(legalAddress.country, 100) ||
+                    !isValidText(legalAddress.city, 100) ||
+                    !isValidText(legalAddress.street, 200))
+            ) {
+                return res.status(400).json({
+                    message: "Legal address requires a country and city (up to 100 characters each) and a street (up to 200 characters)"
                 });
             }
         }
@@ -110,7 +133,34 @@ export async function updateMyProfile(req, res) {
             if (req.body.firstName !== undefined) profile.firstName = req.body.firstName.trim();
             if (req.body.lastName !== undefined) profile.lastName = req.body.lastName.trim();
         } else {
+            if (
+                req.body.showroomAddress !== undefined ||
+                req.body.showPublicAddress !== undefined ||
+                req.body.showroomLocation !== undefined
+            ) {
+                const showroomSettings = readShowroomSettings(req.body, profile);
+                if (showroomSettings.error) {
+                    return res.status(400).json({ message: showroomSettings.error });
+                }
+
+                profile.showroomAddress = showroomSettings.showroomAddress;
+                profile.showPublicAddress = showroomSettings.showPublicAddress;
+                profile.showroomLocation = showroomSettings.showroomLocation;
+                profile.markModified("showroomAddress");
+                profile.markModified("showPublicAddress");
+                profile.markModified("showroomLocation");
+            }
+
             if (req.body.companyName !== undefined) profile.companyName = req.body.companyName.trim();
+            if (registrationNumber !== undefined) profile.registrationNumber = registrationNumber.trim();
+
+            if (legalAddress !== undefined) {
+                profile.legalAddress = {
+                    country: legalAddress.country.trim(),
+                    city: legalAddress.city.trim(),
+                    street: legalAddress.street.trim()
+                };
+            }
         }
 
         if (req.body[phoneField] !== undefined) {
@@ -129,6 +179,12 @@ export async function updateMyProfile(req, res) {
             profile: updatedProfile
         });
     } catch (error) {
+        if (error.name === "VersionError") {
+            return res.status(409).json({
+                message: "Your showroom details changed in another session. Reload the page and try again."
+            });
+        }
+
         if (error.name === "ValidationError") {
             return res.status(400).json({
                 message: "Invalid profile data"

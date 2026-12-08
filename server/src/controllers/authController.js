@@ -1,4 +1,3 @@
-//@ts-nocheck
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
@@ -6,6 +5,7 @@ import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import PrivateProfile from "../models/PrivateProfile.js";
 import BusinessProfile from "../models/BusinessProfile.js";
+import { readShowroomSettings } from "../utils/showroomSettings.js";
 import AuthSessionState from "../models/AuthSessionState.js";
 
 const AUTH_COOKIE_NAME = "authToken";
@@ -72,6 +72,17 @@ export async function register(req, res) {
             });
         }
 
+        const phone = accountType === "private" ? req.body.phone : req.body.contactPhone;
+        const normalizedPhone = typeof phone === "string" && phone.length <= 40
+            ? phone.replace(/[\s()-]/g, "")
+            : "";
+
+        if (!/^\+?\d{7,15}$/.test(normalizedPhone)) {
+            return res.status(400).json({
+                message: "Please enter a valid phone number with 7 to 15 digits"
+            });
+        }
+
         let profileData;
 
         if (accountType === "private") {
@@ -88,7 +99,8 @@ export async function register(req, res) {
 
             profileData = {
                 firstName: firstName.trim(),
-                lastName: lastName.trim()
+                lastName: lastName.trim(),
+                phone: normalizedPhone
             };
         }
 
@@ -112,9 +124,16 @@ export async function register(req, res) {
                 });
             }
 
+            const showroomSettings = readShowroomSettings(req.body);
+            if (showroomSettings.error) {
+                return res.status(400).json({ message: showroomSettings.error });
+            }
+
             profileData = {
+                ...showroomSettings,
                 companyName: companyName.trim(),
                 registrationNumber: registrationNumber.trim(),
+                contactPhone: normalizedPhone,
                 legalAddress: {
                     country: legalAddress.country.trim(),
                     city: legalAddress.city.trim(),

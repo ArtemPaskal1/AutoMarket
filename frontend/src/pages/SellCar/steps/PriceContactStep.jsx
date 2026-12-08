@@ -1,5 +1,21 @@
-//@ts-nocheck
-function PriceContactStep({ formData, setFormData, errors }) {
+import { Link } from 'react-router-dom';
+
+function PriceContactStep({
+    formData,
+    setFormData,
+    errors,
+    isDealer,
+    profilePhone,
+    contactLoadError,
+    showroomAddress
+}) {
+    const phoneError = isDealer || formData.showPhone ? errors.phone : '';
+    const missingPhoneHint = contactLoadError || (
+        <>
+            Add a valid phone number in <Link to="/profile">My Profile</Link> to show it on your listing.
+        </>
+    );
+
     return (
         <section className="price-contact">
             <h2 className="price-contact__title">Price & Contact</h2>
@@ -95,52 +111,59 @@ function PriceContactStep({ formData, setFormData, errors }) {
                     )}
                 </div>
 
-                <div className="price-contact__field">
-                    <label htmlFor="phone">Phone Number {formData.showPhone && '*'}</label>
-                    <input
-                        id="phone"
-                        type="tel"
-                        placeholder="e.g. +359 888 123 456"
-                        value={formData.phone}
-                        aria-invalid={Boolean(formData.showPhone && errors.phone)}
-                        aria-describedby={formData.showPhone && errors.phone ? 'phone-error' : undefined}
-                        onChange={(event) =>
-                            setFormData((prev) => ({
-                                ...prev,
-                                phone: event.target.value
-                            }))
-                        }
-                    />
-                    {formData.showPhone && errors.phone && (
-                        <span id="phone-error" className="price-contact__error" role="alert">
-                            {errors.phone}
-                        </span>
-                    )}
-                    <p className="price-contact__hint">
-                        Your phone number will only be visible if you choose to share it.
-                    </p>
-                </div>
-
-                <div className="price-contact__field price-contact__field--checkbox">
-                    <label htmlFor="showPhone" className="price-contact__checkbox">
-                        <input
-                            id="showPhone"
-                            type="checkbox"
-                            checked={formData.showPhone}
-                            aria-describedby="show-phone-hint"
-                            onChange={(event) =>
-                                setFormData((prev) => ({
-                                    ...prev,
-                                    showPhone: event.target.checked
-                                }))
-                            }
-                        />
-                        <span className="price-contact__checkbox-text">Show my phone number to buyers</span>
-                    </label>
-                    <p id="show-phone-hint" className="price-contact__hint">
-                        Buyers can also contact you through AutoMarket messages.
-                    </p>
-                </div>
+                {isDealer ? (
+                    <div className="price-contact__showroom">
+                        <strong>Business phone number</strong>
+                        {profilePhone && <p>{profilePhone}</p>}
+                        <p
+                            className={phoneError ? 'price-contact__error' : 'price-contact__hint'}
+                            role={phoneError ? 'alert' : undefined}>
+                            {profilePhone ? (
+                                <>
+                                    This number appears on your listing. You can change it in{' '}
+                                    <Link to="/profile">My Profile</Link>.
+                                </>
+                            ) : (
+                                missingPhoneHint
+                            )}
+                        </p>
+                    </div>
+                ) : (
+                    <div className="price-contact__field price-contact__field--checkbox">
+                        <label htmlFor="showPhone" className="price-contact__checkbox">
+                            <input
+                                id="showPhone"
+                                type="checkbox"
+                                checked={formData.showPhone}
+                                disabled={!profilePhone && !formData.showPhone}
+                                aria-invalid={Boolean(phoneError)}
+                                aria-describedby="show-phone-hint"
+                                onChange={(event) =>
+                                    setFormData((prev) => ({
+                                        ...prev,
+                                        showPhone: event.target.checked
+                                    }))
+                                }
+                            />
+                            <span className="price-contact__checkbox-text">Show my phone number to buyers</span>
+                        </label>
+                        <p
+                            id="show-phone-hint"
+                            className={phoneError ? 'price-contact__error' : 'price-contact__hint'}
+                            role={phoneError ? 'alert' : undefined}>
+                            {profilePhone
+                                ? 'Buyers can also contact you through AutoMarket messages.'
+                                : missingPhoneHint}
+                        </p>
+                    </div>
+                )}
+                {showroomAddress && (
+                    <div className="price-contact__showroom">
+                        <strong>Showroom address</strong>
+                        <p>{showroomAddress}</p>
+                        <span className="price-contact__hint">You can edit this address in My Profile.</span>
+                    </div>
+                )}
             </div>
         </section>
     );
