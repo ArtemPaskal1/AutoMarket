@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 const addressNotFound = 'Address not found. You can enter it manually and keep the pin.';
 const searchEndpoint = import.meta.env.VITE_PHOTON_SEARCH_URL || 'https://photon.komoot.io/api/';
 const reverseEndpoint = import.meta.env.VITE_PHOTON_REVERSE_URL || 'https://photon.komoot.io/reverse';
+const addressLookupTimeoutMs = 12000;
 
 function getText(value) {
     return typeof value === 'string' ? value.trim() : '';
@@ -51,21 +52,24 @@ export default function useShowroomAddressSearch(address, onLocate) {
                 url.searchParams.set(key, value);
             }
 
-            const response = await fetch(url, { signal: AbortSignal.timeout?.(6000) });
+            const response = await fetch(url, { signal: AbortSignal.timeout?.(addressLookupTimeoutMs) });
             if (!response.ok) throw new Error('Address search failed.');
 
             const data = await response.json();
             if (requestId !== addressSearchRequest.current) return;
 
             if (isReverse) {
-                const properties = data.features?.find((feature) => getText(feature?.properties?.street))?.properties;
+                const results = data.features?.map((feature) => feature?.properties) ?? [];
+                const properties =
+                    results.find((result) => getText(result?.street)) ??
+                    results.find((result) => result?.type === 'street' && getText(result.name));
 
                 if (!properties) {
                     setAddressSearchError(addressNotFound);
                     return;
                 }
 
-                const street = getText(properties.street);
+                const street = getText(properties.street) || getText(properties.name);
                 const number = getText(properties.housenumber);
                 const city = getText(properties.city) || getText(properties.locality);
                 const country = getText(properties.country);
@@ -94,11 +98,17 @@ export default function useShowroomAddressSearch(address, onLocate) {
             const position = { lat, lng };
             setAddressMatch({ position, label, hasHouseNumber: Boolean(housenumber) });
             onLocate(position);
-        } catch {
-            if (requestId === addressSearchRequest.current) {
-                setAddressSearchError(isReverse
-                    ? 'Could not look up this pin. You can enter the address manually.'
-                    : 'Address search is unavailable. Place the pin on the map or try again.');
+        } catch (error) {
+            if (requestId !== addressSearchRequest.current) return;
+
+            if (error?.name === 'TimeoutError') {
+                setAddressSearchError('The address lookup timed out. Try again or enter the address manually.');
+            } else {
+                setAddressSearchError(
+                    isReverse
+                        ? 'Could not look up this pin. You can enter the address manually.'
+                        : 'Address search is unavailable. Place the pin on the map or try again.'
+                );
             }
         } finally {
             if (requestId === addressSearchRequest.current) {
